@@ -1,0 +1,303 @@
+/* Online gallery overrides for:
+   /Users/xiaomin/Documents/Codex/2026-05-18/1-codex-2-https-smore-meoo/index.html
+   Scope: exhibition zones, curator section, selected works, visit flow.
+*/
+
+body {
+  background:
+    linear-gradient(90deg, rgba(20, 20, 18, .035) 1px, transparent 1px) 0 0 / 12.5vw 100%,
+    linear-gradient(180deg, #fff 0%, #f6f5ef 48%, #ebe8dd 100%);
+}
+
+.method-section {
+  background:
+    linear-gradient(90deg, rgba(20, 20, 18, .04) 1px, transparent 1px) 0 0 / 33.333% 100%,
+    #fbfaf6;
+  border-top: 1px solid rgba(20, 20, 18, .1);
+  border-bottom: 1px solid rgba(20, 20, 18, .1);
+}
+
+.method-section .section-inner {
+  position: relative;
+}
+
+.method-section .section-inner::before {
+  content: "Curator's Letter";
+  position: absolute;
+  left: 0;
+  top: -28px;
+  color: #dc0002;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+
+.curator-visual {
+  border: 1px solid rgba(20, 20, 18, .12);
+  background: #fff;
+  box-shadow: 0 28px 70px rgba(20, 20, 18, .1);
+}
+
+#zones {
+  background:
+    linear-gradient(90deg, rgba(20, 20, 18, .035) 1px, transparent 1px) 0 0 / 12.5vw 100%,
+    linear-gradient(180deg, #fff 0%, #f5f4ee 100%);
+  border-top: 1px solid rgba(20, 20, 18, .1);
+}
+
+#zones .section-inner::before {
+  inset: -24px -22px auto;
+  height: 1px;
+  background: rgba(20, 20, 18, .14);
+  opacity: 1;
+}
+
+#zones .section-head,
+.wall-section .section-head,
+#timeline .section-head {
+  align-items: end;
+  border-bottom: 1px solid rgba(20, 20, 18, .13);
+  padding-bottom: 28px;
+}
+
+#zones .section-head {
+  grid-template-columns: minmax(260px, 390px) minmax(0, 1fr);
+}
+
+#zones .section-title::before,
+.wall-section .section-title::before,
+#timeline .section-title::before {
+  display: block;
+  margin-bottom: 12px;
+  color: #dc0002;
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+
+#zones .section-title::before {
+  content: "Exhibition Zones";
+}
+
+.wall-section .section-title::before {
+  content: "Selected Works";
+}
+
+#timeline .section-title::before {
+  content: "Visit Flow";
+}
+
+#zones .section-title,
+.wall-section .section-title,
+#timeline .section-title {
+  color: #151515;
+  font-size: clamp(42px, 5vw, 74px);
+  letter-spacing: 0;
+}
+
+#zones .section-note,
+.wall-section .section-note,
+#timeline .section-note {
+  max-width: 660px;
+  color: rgba(20, 20, 18, .68);
+  line-height: 1.9;
+}
+
+.zones {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.zone-button,
+.zone-button:first-child {
+  position: relative;
+  min-height: 260px;
+  grid-column: span 4;
+  padding: 22px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.98), rgba(255,255,255,.92)),
+    #fff;
+  border: 1px solid rgba(20, 20, 18, .13);
+  border-radius: 0;
+  box-shadow: 0 18px 42px rgba(20, 20, 18, .06);
+  overflow: hidden;
+}
+
+.zone-button:nth-child(4) {
+  grid-column: span 5;
+}
+
+.zone-button:nth-child(5) {
+  grid-column: span 7;
+  min-height: 300px;
+  background:
+    linear-gradient(135deg, rgba(220, 0, 2, .055), transparent 38%),
+    #fff;
+}
+
+.zone-button::before {
+  content: "";
+  position: absolute;
+  inset: 16px 16px auto;
+  height: 1px;
+  border: 0;
+  background: rgba(20, 20, 18, .12);
+  transform: none;
+}
+
+.zone-button::after {
+  right: 20px;
+  bottom: 18px;
+  color: rgba(20, 20, 18, .08);
+  font-family: "Times New Roman", serif;
+  font-size: 86px;
+  line-height: 1;
+}
+
+.zone-button span {
+  color: rgba(20, 20, 18, .48);
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  font-size: 12px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.zone-button span::before {
+  content: "Room ";
+}
+
+.zone-button strong {
+  margin-top: 72px;
+  color: #151515;
+  font-size: clamp(27px, 2.8vw, 40px);
+  line-height: 1.08;
+}
+
+.zone-button em {
+  max-width: 520px;
+  color: rgba(20, 20, 18, .68);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.zone-button:hover,
+.zone-button.active {
+  transform: translateY(-4px);
+  border-color: rgba(20, 20, 18, .3);
+  box-shadow: 0 28px 70px rgba(20, 20, 18, .1);
+}
+
+.zone-button.active::before,
+.zone-button:nth-child(5)::before {
+  background: #dc0002;
+}
+
+.wall-section {
+  background:
+    linear-gradient(90deg, rgba(20, 20, 18, .035) 1px, transparent 1px) 0 0 / 12.5vw 100%,
+    linear-gradient(180deg, #f6f5ef, #ebe8dd);
+}
+
+.curator-picks {
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr);
+  gap: 16px;
+}
+
+.curator-pick,
+.curator-pick.featured,
+.work-card,
+.badge,
+.time-step {
+  border: 1px solid rgba(20, 20, 18, .13);
+  border-radius: 0;
+  background: #fff;
+  box-shadow: 0 20px 52px rgba(20, 20, 18, .07);
+}
+
+.gallery-wall {
+  align-items: start;
+  gap: 18px;
+}
+
+.work-card {
+  transition: transform .22s var(--ease), box-shadow .22s var(--ease), border-color .22s var(--ease);
+}
+
+.work-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(20, 20, 18, .28);
+  box-shadow: 0 30px 76px rgba(20, 20, 18, .12);
+}
+
+.work-art {
+  border-radius: 0;
+  filter: saturate(.9) contrast(1.02);
+}
+
+.badges-section,
+#timeline {
+  background: #fbfaf6;
+  border-top: 1px solid rgba(20, 20, 18, .1);
+}
+
+.timeline {
+  gap: 14px;
+}
+
+.time-step time {
+  color: #dc0002;
+  letter-spacing: .14em;
+}
+
+.submit-band {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, .08) 1px, transparent 1px) 0 0 / 16.666% 100%,
+    #151515;
+  color: #fff;
+}
+
+.submit-inner {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (max-width: 980px) {
+  #zones .section-head {
+    grid-template-columns: 1fr;
+  }
+
+  .zones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .zone-button,
+  .zone-button:first-child,
+  .zone-button:nth-child(4),
+  .zone-button:nth-child(5) {
+    grid-column: span 1;
+    min-height: 220px;
+  }
+}
+
+@media (max-width: 640px) {
+  .zones,
+  .curator-picks {
+    grid-template-columns: 1fr;
+  }
+
+  .zone-button,
+  .zone-button:first-child,
+  .zone-button:nth-child(4),
+  .zone-button:nth-child(5) {
+    grid-column: 1;
+    min-height: 188px;
+  }
+
+  .zone-button strong {
+    margin-top: 54px;
+  }
+}

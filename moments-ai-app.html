@@ -1,0 +1,2904 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>朋友圈 AI 助理｜30 天不缺选题</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --paper: #ffffff;
+      --paper-soft: #fbfbfd;
+      --ink: #1d1d1f;
+      --muted: #6e6e73;
+      --line: rgba(29, 29, 31, .11);
+      --line-strong: rgba(29, 29, 31, .2);
+      --red: #dc0002;
+      --red-soft: rgba(220, 0, 2, .075);
+      --gold: #ffb321;
+      --green: #21a665;
+      --blue: #4f7ed8;
+      --shadow: 0 18px 52px rgba(29, 29, 31, .075);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: transparent transparent;
+    }
+
+    *:hover {
+      scrollbar-color: rgba(29, 29, 31, .18) transparent;
+    }
+
+    *::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    *::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    *::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: transparent;
+    }
+
+    *:hover::-webkit-scrollbar-thumb {
+      background: rgba(29, 29, 31, .16);
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      color: var(--ink);
+      background: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+
+    input,
+    select {
+      height: 34px;
+      padding: 0 34px 0 10px;
+      font-size: 12px;
+    }
+
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, #8e8e93 50%), linear-gradient(135deg, #8e8e93 50%, transparent 50%);
+      background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+
+    textarea {
+      min-height: 92px;
+      padding: 11px;
+      resize: vertical;
+      font-size: 13px;
+      line-height: 1.68;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: rgba(220, 0, 2, .5);
+      box-shadow: 0 0 0 3px rgba(220, 0, 2, .08);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 250px minmax(610px, 1fr) 326px;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      height: 100dvh;
+      min-height: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 12px;
+      border-right: 1px solid var(--line);
+      background: rgba(255, 255, 255, .88);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 3px 7px 18px;
+    }
+
+    .logo {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--red);
+      font-size: 14px;
+      font-weight: 650;
+      box-shadow: 0 10px 24px rgba(220, 0, 2, .18);
+    }
+
+    .brand b {
+      display: block;
+      font-size: 15px;
+      font-weight: 650;
+      line-height: 1.15;
+    }
+
+    .brand span {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+
+    .nav button,
+    .folder {
+      width: 100%;
+      min-height: 35px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 10px;
+      border-radius: 7px;
+      background: transparent;
+      color: #42454b;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .nav button.active,
+    .folder.active {
+      background: var(--red-soft);
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .count {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .side-card,
+    .panel,
+    .task,
+    .right-card,
+    .modal {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, .9);
+    }
+
+    .side-card {
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .side-card h2,
+    .right-card h2 {
+      margin: 0 0 8px;
+      font-size: 12px;
+    }
+
+    .side-card p,
+    .right-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .model-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .dark-btn,
+    .ghost-btn,
+    .red-btn,
+    .mini-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      padding: 0 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .dark-btn {
+      background: #111;
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, .12);
+    }
+
+    .red-btn {
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(220, 0, 2, .18);
+    }
+
+    .ghost-btn,
+    .mini-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #43464d;
+    }
+
+    .tree {
+      display: grid;
+      gap: 3px;
+    }
+
+    .settings-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    .settings-list button {
+      width: 100%;
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: #3d4148;
+      padding: 0 10px;
+      text-align: left;
+      font-size: 12px;
+    }
+
+    .settings-list small {
+      color: var(--muted);
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .folder span:first-child::before {
+      content: "▸";
+      display: inline-block;
+      margin-right: 6px;
+      color: #a2a0a5;
+    }
+
+    .folder.open span:first-child::before {
+      content: "▾";
+    }
+
+    .child {
+      padding-left: 24px;
+      color: #646870;
+    }
+
+    .main {
+      min-width: 0;
+      min-height: 0;
+      height: 100dvh;
+      padding: 0 18px 24px;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      overflow-anchor: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 0;
+      padding: 12px 0;
+      background: transparent;
+    }
+
+    .topbar::before {
+      content: "";
+      position: absolute;
+      inset: 0 -18px;
+      z-index: -1;
+      border-bottom: 1px solid rgba(29, 29, 31, .06);
+      background: rgba(255, 255, 255, .98);
+    }
+
+    .crumb {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .crumb b {
+      display: block;
+      margin-top: 3px;
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 300;
+    }
+
+    .top-actions,
+    .task-actions,
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .panel {
+      margin-bottom: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 15px 16px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .panel-head p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+      padding: 16px;
+    }
+
+    .day {
+      min-height: 76px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper-soft);
+      padding: 8px;
+      text-align: left;
+      transition: .18s ease;
+    }
+
+    .day:hover,
+    .day.active {
+      border-color: rgba(220, 0, 2, .42);
+      background: #fff3f3;
+      transform: translateY(-1px);
+    }
+
+    .day strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .day small {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.35;
+    }
+
+    .dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-top: 7px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    .dot.green { background: var(--green); }
+    .dot.blue { background: var(--blue); }
+    .dot.red { background: var(--red); }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 0 16px 16px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 2px 0 10px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .section-title small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .task-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .task {
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .task-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .task-type {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .type-mark {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--red-soft);
+      color: var(--red);
+      font-size: 12px;
+    }
+
+    .time-pill {
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 4px 9px;
+      color: var(--muted);
+      background: #fff;
+      font-size: 11px;
+    }
+
+    .task-body {
+      padding: 13px 14px 14px;
+    }
+
+    .prompt-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .mic {
+      width: 42px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--muted);
+    }
+
+    .task-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .task-flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .task-flow span {
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      background: #fff;
+      padding: 4px 8px;
+    }
+
+    .mini-select {
+      width: auto;
+      min-width: 112px;
+      height: 30px;
+      padding-right: 32px;
+      font-size: 11px;
+    }
+
+    .task-actions {
+      margin-left: auto;
+    }
+
+    .task-actions.primary {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .logic-note {
+      margin-top: 10px;
+      border-left: 2px solid var(--red);
+      padding: 7px 9px;
+      color: var(--muted);
+      background: rgba(220, 0, 2, .035);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .setup-hint {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(220, 0, 2, .18);
+      border-radius: 8px;
+      background: #fff7f7;
+      padding: 12px 14px;
+    }
+
+    .setup-hint.show {
+      display: flex;
+    }
+
+    .setup-hint h2 {
+      margin: 0 0 3px;
+      font-size: 13px;
+    }
+
+    .setup-hint p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .right {
+      height: 100dvh;
+      min-height: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      overflow-anchor: none;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 13px 22px;
+      border-left: 1px solid var(--line);
+      background: rgba(255, 255, 255, .86);
+      backdrop-filter: blur(18px);
+    }
+
+    .right-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .right-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 5px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper-soft);
+      padding: 3px;
+      margin-bottom: 10px;
+    }
+
+    .tabs button {
+      flex: 1;
+      min-height: 30px;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .tabs button.active {
+      color: var(--ink);
+      background: #fff;
+      box-shadow: 0 3px 12px rgba(29, 29, 31, .07);
+    }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .right-card {
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .score {
+      display: grid;
+      grid-template-columns: 50px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .score-num {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--red);
+      font-weight: 800;
+    }
+
+    .result-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .result-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .tag {
+      border-radius: 99px;
+      padding: 3px 7px;
+      background: #f0f1f3;
+      color: var(--muted);
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .tag.red {
+      color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .result-card h3 {
+      margin: 0 0 7px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .result-card p {
+      margin: 0;
+      color: #3d4148;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .source-list {
+      display: grid;
+      gap: 7px;
+    }
+
+    .template-grid {
+      display: grid;
+      grid-template-columns: 188px minmax(0, 1fr);
+      align-items: start;
+      gap: 12px;
+    }
+
+    .template-tabs {
+      display: grid;
+      gap: 7px;
+    }
+
+    .template-tabs button {
+      width: 100%;
+      display: grid;
+      gap: 4px;
+      padding: 10px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+      transition: .16s ease;
+    }
+
+    .template-tabs button:hover {
+      border-color: rgba(220, 0, 2, .28);
+      background: #fffafa;
+    }
+
+    .template-tabs button.active {
+      border-color: rgba(220, 0, 2, .5);
+      background: var(--red-soft);
+      box-shadow: inset 3px 0 0 var(--red);
+    }
+
+    .template-tabs span {
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 1.25;
+    }
+
+    .template-tabs small {
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.35;
+    }
+
+    .template-editor {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper-soft);
+      padding: 12px;
+    }
+
+    .template-editor-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .template-editor h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .template-editor p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.55;
+    }
+
+    .template-editor textarea {
+      min-height: 268px;
+      background: #fff;
+    }
+
+    .source {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      padding: 8px;
+      font-size: 12px;
+    }
+
+    .source.selected {
+      border-color: rgba(220, 0, 2, .55);
+      background: #fff5f5;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      color: #45474d;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .modal .result-card {
+      margin-bottom: 8px;
+    }
+
+    .empty {
+      border: 1px dashed var(--line-strong);
+      border-radius: 8px;
+      padding: 18px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, .65);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .check {
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      background: var(--red);
+    }
+
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-items: center;
+      background: rgba(29, 29, 31, .28);
+      backdrop-filter: blur(5px);
+      padding: clamp(10px, 3vh, 24px);
+    }
+
+    .modal-mask.show {
+      display: grid;
+    }
+
+    .modal {
+      width: min(540px, 100%);
+      max-height: min(760px, calc(100dvh - 24px));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 28px 90px rgba(0, 0, 0, .24);
+    }
+
+    .plan-modal {
+      width: min(780px, 100%);
+    }
+
+    #planModal .plan-modal textarea {
+      min-height: min(460px, calc(100dvh - 210px));
+    }
+
+    .prompt-modal textarea {
+      min-height: 118px;
+      resize: vertical;
+    }
+
+    .prompt-modal .template-editor textarea {
+      min-height: 268px;
+    }
+
+    #knowledgeConfigModal textarea {
+      min-height: 104px;
+    }
+
+    .modal header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+      flex: 0 0 auto;
+    }
+
+    .modal h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .modal-body {
+      padding: 14px 16px 16px;
+      background: #fff;
+      overflow: auto;
+      overscroll-behavior: contain;
+      min-height: 0;
+    }
+
+    .modal-actions {
+      padding: 12px 16px;
+      border-top: 1px solid var(--line);
+      background: var(--paper-soft);
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 30;
+      transform: translateX(-50%) translateY(18px);
+      opacity: 0;
+      pointer-events: none;
+      border-radius: 99px;
+      background: #111;
+      color: #fff;
+      padding: 11px 16px;
+      font-size: 13px;
+      transition: .2s ease;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 1180px) {
+      .app {
+        grid-template-columns: 220px minmax(0, 1fr);
+      }
+
+      .right {
+        position: static;
+        grid-column: 1 / -1;
+        height: auto;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .right-head,
+      .tabs,
+      .search-row {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 760px) {
+      html,
+      body {
+        height: auto;
+        min-height: 100%;
+        overflow: auto;
+      }
+
+      .app {
+        display: block;
+        height: auto;
+        overflow: visible;
+      }
+
+      .sidebar,
+      .right {
+        position: static;
+        height: auto;
+        overflow: visible;
+      }
+
+      .main {
+        height: auto;
+        overflow: visible;
+        padding: 0 12px 18px;
+      }
+
+      .topbar {
+        padding: 12px;
+      }
+
+      .topbar::before {
+        inset: 0 -12px;
+      }
+
+      .topbar,
+      .panel-head,
+      .task-header,
+      .prompt-row,
+      .setup-hint,
+      .search-row {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .calendar-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .template-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .template-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .right {
+        display: block;
+      }
+
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">沫</div>
+        <div>
+          <b>朋友圈 AI 助理</b>
+          <span>30 天不缺选题</span>
+        </div>
+      </div>
+
+      <nav class="nav" id="mainNav">
+        <button class="active" data-nav="profile"><span>账号定位</span><span class="count" id="profileCount">已完成</span></button>
+        <button data-nav="knowledge"><span>知识库</span><span class="count" id="knowledgeCount">134</span></button>
+        <button data-nav="calendar"><span>选题日历</span><span class="count" id="calendarCount">30 天</span></button>
+        <button data-nav="review"><span>发布复盘</span><span class="count" id="reviewCount">12 分</span></button>
+      </nav>
+
+      <div class="side-card">
+        <h2>产品配置</h2>
+        <div class="settings-list">
+          <button id="openPromptConfig"><span>提示词模板配置</span><small>6 类朋友圈</small></button>
+          <button id="openApiConfig"><span>AI/API 配置</span><small id="apiStatusLabel">未连接</small></button>
+          <button id="openExportConfig"><span>导出格式选择</span><small id="exportFormatLabel">TXT</small></button>
+          <button id="openKnowledgeConfig"><span>知识库连接配置</span><small id="kbStatusLabel">本地知识</small></button>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <h2>内容资产</h2>
+        <div class="tree">
+          <button class="folder open active" data-open-knowledge><span>可引用内容</span><span class="count" id="allMaterialCount">134</span></button>
+          <button class="folder child" data-type="观点素材"><span>观点</span><span class="count" id="count-观点素材">7</span></button>
+          <button class="folder child" data-type="日常素材"><span>日常</span><span class="count" id="count-日常素材">37</span></button>
+          <button class="folder child" data-type="经验素材"><span>经验</span><span class="count" id="count-经验素材">12</span></button>
+          <button class="folder child" data-type="案例素材"><span>案例</span><span class="count" id="count-案例素材">6</span></button>
+          <button class="folder child" data-type="互动素材"><span>互动</span><span class="count" id="count-互动素材">4</span></button>
+          <button class="folder child" data-type="转化素材"><span>转化</span><span class="count" id="count-转化素材">3</span></button>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <h2>当前 30 天目标</h2>
+        <p id="todayGoalText">30 天不缺选题：每天知道发什么、从哪个知识来、发完怎么复盘。</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb">
+          选题日历 /
+          <b>6月 · 30 天朋友圈选题</b>
+        </div>
+        <div class="top-actions">
+          <button class="ghost-btn" id="openPlan">规划 30 天朋友圈</button>
+          <button class="dark-btn" id="generateAll">生成本周</button>
+        </div>
+      </header>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 id="planRangeTitle">6月1日 - 6月30日</h2>
+            <p id="planSummary">帮自媒体人把知识库、想法和账号定位，规划成 30 天朋友圈选题和内容。</p>
+          </div>
+          <select class="mini-select" id="calendarModel">
+            <option>Openrouter · claude-opus-4.5</option>
+            <option>DeepSeek Reasoner</option>
+          </select>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+        <div class="legend">
+          <span><i class="dot green"></i>已发布</span>
+          <span><i class="dot"></i>已规划未发布</span>
+          <span><i class="dot blue"></i>复盘优化</span>
+          <span><i class="dot red"></i>需要补知识</span>
+        </div>
+      </section>
+
+      <div class="section-title">
+        <h2 id="taskDateTitle">6月1日（今天）</h2>
+        <small id="taskCountLabel">今日 3 条创作任务</small>
+      </div>
+
+      <section class="setup-hint" id="setupHint">
+        <div>
+          <h2>先完成 AI/API 配置，才能真实生成内容</h2>
+          <p>这里不会生成模拟内容。配置真实模型后，再按今日创作任务生成朋友圈。</p>
+        </div>
+        <button class="dark-btn" id="setupApiBtn">去配置</button>
+      </section>
+
+      <section class="task-list" id="taskList"></section>
+    </main>
+
+    <aside class="right">
+      <div class="right-head">
+        <h2>输出 & 总览</h2>
+        <button class="mini-btn" id="exportBtn">导出</button>
+      </div>
+
+      <div class="tabs" id="tabs">
+        <button class="active" data-tab="content">内容管理</button>
+        <button data-tab="daily">每日动态</button>
+        <button data-tab="week">本周复盘</button>
+        <button data-tab="trend">趋势洞察</button>
+      </div>
+
+      <div class="search-row">
+        <input id="historySearch" placeholder="搜索历史记录中的关键词" />
+        <button class="mini-btn" id="recordPublished">录入已发布内容</button>
+      </div>
+
+      <div class="tabs" id="filters">
+        <button class="active">全部</button>
+        <button>已收藏</button>
+        <button>已发布</button>
+        <button>待复盘</button>
+      </div>
+
+      <div class="right-card">
+        <div class="score">
+          <div class="score-num" id="scoreNum">+12</div>
+          <div>
+            <h2>内容经营分</h2>
+            <p id="scoreText">根据已发布内容、引用知识和选题结构，给出下一轮优化动作。</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="rightContent"></div>
+    </aside>
+  </div>
+
+  <div class="modal-mask" id="sourceModal">
+    <div class="modal">
+      <header>
+        <h2>引用内容资产</h2>
+        <button class="mini-btn" data-close>关闭</button>
+      </header>
+      <div class="modal-body">
+        <div class="search-row">
+          <input id="sourceSearch" placeholder="搜索内容标题或正文..." />
+          <select id="sourceFilter">
+            <option>全部分类</option>
+            <option value="观点素材">观点</option>
+            <option value="日常素材">日常</option>
+            <option value="经验素材">经验</option>
+            <option value="案例素材">案例</option>
+            <option value="互动素材">互动</option>
+            <option value="转化素材">转化</option>
+          </select>
+        </div>
+        <div class="source-list" id="sourceList"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="ghost-btn" data-close>取消</button>
+        <button class="dark-btn" id="confirmSource">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="profileModal">
+    <div class="modal">
+      <header>
+        <h2>账号定位</h2>
+        <button class="mini-btn" data-close>关闭</button>
+      </header>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label>昵称 / 品牌名</label>
+            <input id="profileName" />
+          </div>
+          <div class="field">
+            <label>目标读者</label>
+            <input id="profileAudience" />
+          </div>
+          <div class="field full">
+            <label>账号方向</label>
+            <textarea id="profileValue"></textarea>
+          </div>
+          <div class="field full">
+            <label>当前 30 天选题目标</label>
+            <textarea id="profileGoal"></textarea>
+          </div>
+          <div class="field full">
+            <label>朋友圈风格 / 禁忌</label>
+            <textarea id="profileTone"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="ghost-btn" data-close>取消</button>
+        <button class="dark-btn" id="saveProfile">保存账号定位</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="knowledgeModal">
+    <div class="modal">
+      <header>
+        <h2>知识库</h2>
+        <button class="mini-btn" data-close>关闭</button>
+      </header>
+      <div class="modal-body">
+        <div class="logic-note" style="margin-top:0; margin-bottom:12px;">这里存放 AI 生成朋友圈时可以引用的内容资产，比如观点、案例、日常记录、课程方法和学员反馈。</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>内容标题</label>
+            <input id="materialTitle" placeholder="例如：学员第一次公开招募" />
+          </div>
+          <div class="field">
+            <label>内容类型</label>
+            <select id="materialType">
+              <option value="观点素材">观点</option>
+              <option value="日常素材">日常</option>
+              <option value="经验素材">经验</option>
+              <option value="案例素材">案例</option>
+              <option value="互动素材">互动</option>
+              <option value="转化素材">转化</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>内容正文</label>
+            <textarea id="materialContent" placeholder="粘贴观点、日常记录、经验方法、案例反馈、互动问题或转化说明。"></textarea>
+          </div>
+        </div>
+        <div class="modal-actions" style="position: static; padding: 10px 0 0; border: 0; background: transparent;">
+          <button class="dark-btn" id="addMaterial">保存内容资产</button>
+        </div>
+        <div class="source-list" id="knowledgeList" style="margin-top:12px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="planModal">
+    <div class="modal plan-modal">
+      <header>
+        <h2>规划 30 天朋友圈</h2>
+        <button class="mini-btn" data-close>关闭</button>
+      </header>
+      <div class="modal-body">
+        <textarea>目标：帮自媒体人把账号定位和知识库，规划成 30 天朋友圈选题。
+
+内容比例：
+- 25% 观点选题：表达账号判断
+- 20% 日常选题：建立真实感
+- 20% 经验选题：沉淀方法
+- 15% 案例选题：展示结果
+- 10% 互动选题：提高回复率
+- 10% 转化选题：自然引导咨询/产品
+
+参考产品逻辑：
+先决定 30 天朋友圈的选题功能分布，再把每天的创作动作变成可执行任务。</textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="ghost-btn" data-close>取消</button>
+        <button class="dark-btn" id="confirmPlan">开始规划</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="aiModal">
+    <div class="modal">
+      <header>
+        <h2>AI 生成配置</h2>
+        <button class="mini-btn" data-close>关闭</button>
+      </header>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label>默认模型</label>
+            <select id="aiDefaultModel">
+              <option>DeepSeek</option>
+              <option>Claude</option>
+              <option>GPT</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>生成风格</label>
+            <select id="aiStyle">
+              <option>自然口语</option>
+              <option>清醒克制</option>
+              <option>案例拆解</option>
+              <option>轻转化</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>额外要求</label>
+            <textarea id="aiRule" placeholder="例如：不要像硬广；每条都要带一个真实细节。"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="ghost-btn" data-close>取消</button>
+        <button class="dark-btn" id="saveAiConfig">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="promptModal">
+    <div class="modal plan-modal prompt-modal">
+      <header>
+        <h2>提示词模板配置</h2>
+        <button class="mini-btn" data-close>关闭</button>
+      </header>
+      <div class="modal-body">
+        <div class="template-grid" id="promptTemplateList"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="ghost-btn" id="resetPromptTemplates">恢复默认</button>
+        <button class="dark-btn" id="savePromptTemplates">保存模板</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="apiModal">
+    <div class="modal">
+      <header>
+        <h2>API 配置</h2>
+        <button class="mini-btn" data-close>关闭</button>
+      </header>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label>API Provider</label>
+            <select id="apiProvider">
+              <option>OpenRouter</option>
+              <option>OpenAI</option>
+              <option>DeepSeek</option>
+              <option>Anthropic</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>默认生成模型</label>
+            <input id="apiModel" placeholder="例如：deepseek-chat / gpt-4.1 / claude-sonnet-4.5" />
+          </div>
+          <div class="field full">
+            <label>API Key</label>
+            <input id="apiKey" type="password" placeholder="仅保存在本机浏览器 localStorage；真实上线建议后端加密托管。" />
+          </div>
+          <div class="field full">
+            <label>Base URL</label>
+            <input id="apiBaseUrl" placeholder="例如：https://openrouter.ai/api/v1" />
+          </div>
+          <div class="field full">
+            <label>连接状态</label>
+            <p id="apiTestResult" style="margin:0; color:var(--muted); font-size:12px; line-height:1.6;">尚未测试连接。配置完成后，生成内容会通过这里的接口请求真实模型。</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="ghost-btn" id="testApiConfig">测试连接</button>
+        <button class="dark-btn" id="saveApiConfig">保存 API 配置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="exportModal">
+    <div class="modal">
+      <header>
+        <h2>导出格式选择</h2>
+        <button class="mini-btn" data-close>关闭</button>
+      </header>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label>默认格式</label>
+            <select id="exportFormat">
+              <option value="txt">TXT 文本</option>
+              <option value="md">Markdown / Obsidian</option>
+              <option value="csv">CSV 表格</option>
+              <option value="json">JSON 数据</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>导出范围</label>
+            <select id="exportScope">
+              <option value="all">全部输出</option>
+              <option value="published">仅已发布</option>
+              <option value="filtered">当前筛选结果</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>文件名前缀</label>
+            <input id="exportPrefix" placeholder="朋友圈AI助理-发布记录" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="ghost-btn" data-close>取消</button>
+        <button class="dark-btn" id="saveExportConfig">保存导出设置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="knowledgeConfigModal">
+    <div class="modal plan-modal">
+      <header>
+        <h2>知识库连接配置</h2>
+        <button class="mini-btn" data-close>关闭</button>
+      </header>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label>知识库类型</label>
+            <select id="kbType">
+              <option>本地知识库</option>
+              <option>Obsidian Vault</option>
+              <option>Notion / 飞书文档</option>
+              <option>手动粘贴资料</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>同步方式</label>
+            <select id="kbSyncMode">
+              <option>手动同步</option>
+              <option>每天打开时同步</option>
+              <option>发布前同步</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Obsidian Vault 路径 / 外部知识库地址</label>
+            <input id="kbPath" placeholder="/Users/xiaomin/Documents/Obsidian/肖沫内容资产库" />
+          </div>
+          <div class="field full">
+            <label>优先读取的内容范围</label>
+            <textarea id="kbInclude" placeholder="例如：朋友圈内容、公众号文章、学员案例、课程方法论、咨询复盘。"></textarea>
+          </div>
+          <div class="field full">
+            <label>临时知识片段</label>
+            <textarea id="kbNotes" placeholder="这里可以粘贴最近想让 AI 参考的内容；真实生成时会放入请求上下文。"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="ghost-btn" id="testKnowledgeConfig">测试读取</button>
+        <button class="dark-btn" id="saveKnowledgeConfig">保存知识库配置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="recordModal">
+    <div class="modal">
+      <header>
+        <h2>录入已发布朋友圈</h2>
+        <button class="mini-btn" data-close>关闭</button>
+      </header>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label>发布日期</label>
+            <input id="recordDate" placeholder="例如：6月8日" />
+          </div>
+          <div class="field">
+            <label>选题类型</label>
+            <select id="recordType">
+              <option>观点选题</option>
+              <option>日常选题</option>
+              <option>经验选题</option>
+              <option>案例选题</option>
+              <option>互动选题</option>
+              <option>转化选题</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>已发布内容</label>
+            <textarea id="recordContent" placeholder="粘贴已经发出去的朋友圈内容。"></textarea>
+          </div>
+          <div class="field">
+            <label>点赞数</label>
+            <input id="recordLikes" type="number" min="0" placeholder="0" />
+          </div>
+          <div class="field">
+            <label>评论数</label>
+            <input id="recordComments" type="number" min="0" placeholder="0" />
+          </div>
+          <div class="field">
+            <label>私信数</label>
+            <input id="recordMessages" type="number" min="0" placeholder="0" />
+          </div>
+          <div class="field">
+            <label>咨询数</label>
+            <input id="recordConsults" type="number" min="0" placeholder="0" />
+          </div>
+          <div class="field full">
+            <label>复盘备注</label>
+            <textarea id="recordEffect" placeholder="例如：这条带来了 1 个咨询，读者更关心账号定位。"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="ghost-btn" data-close>取消</button>
+        <button class="dark-btn" id="saveRecord">保存发布记录</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已生成内容，并同步到右侧输出区</div>
+
+  <script>
+    const STORAGE_KEY = "xiaomo-moments-v1-media-creator-v4";
+    const weekdays = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+    const typeMap = {
+      "观点选题": { mark: "观", goal: "表达账号判断", color: "", note: "用一句清晰判断，让读者知道你怎么看这件事。" },
+      "日常选题": { mark: "日", goal: "建立真实感", color: "blue", note: "用日常细节让账号像真人，不像只会输出观点。" },
+      "经验选题": { mark: "验", goal: "沉淀方法", color: "", note: "把踩坑、复盘、做法整理成别人能用的经验。" },
+      "案例选题": { mark: "案", goal: "展示结果", color: "green", note: "用具体前后变化证明你的内容不是空讲。" },
+      "互动选题": { mark: "问", goal: "提高回复率", color: "blue", note: "用低门槛问题让沉默好友愿意回复。" },
+      "转化选题": { mark: "转", goal: "自然引导咨询/产品", color: "red", note: "让读者知道下一步可以怎么找你，但不要像硬广。" }
+    };
+
+    const defaultPromptTemplates = {
+      "观点选题": "你是肖沫的朋友圈内容助理。请把引用知识整理成一条观点型朋友圈：开头给出清晰判断，中间用一个真实细节支撑，结尾给读者一个可行动提醒。不要鸡汤，不要宏大叙事。",
+      "日常选题": "你是肖沫的朋友圈内容助理。请把引用知识整理成一条日常型朋友圈：保留生活/工作现场感，从细节里自然提炼一个内容启发。语气真实、轻，不要像教学稿。",
+      "经验选题": "你是肖沫的朋友圈内容助理。请把引用知识整理成一条经验型朋友圈：先讲遇到的问题，再提炼方法步骤，最后给一个今天就能执行的小动作。",
+      "案例选题": "你是肖沫的朋友圈内容助理。请把引用知识整理成一条案例型朋友圈：突出对象、原始卡点、做了什么、发生了什么变化。避免夸大结果，用克制表达建立信任。",
+      "互动选题": "你是肖沫的朋友圈内容助理。请把引用知识整理成一条互动型朋友圈：先给一个轻判断，再提出低门槛问题，让读者容易回复。问题要具体，不要泛泛而问。",
+      "转化选题": "你是肖沫的朋友圈内容助理。请把引用知识整理成一条转化型朋友圈：先讲真实问题，再自然说明服务/产品能帮什么人，不强推、不制造焦虑，结尾给一个轻入口。"
+    };
+
+    const defaultState = {
+      selectedDay: 1,
+      activeTaskId: null,
+      activeSourceIds: [],
+      activeTab: "content",
+      activeFilter: "全部",
+      searchKeyword: "",
+      ai: {
+        model: "openai-compatible",
+        calendarModel: "Openrouter · claude-opus-4.5",
+        style: "自然口语",
+        rule: "不要像硬广；每条都要有具体知识来源。"
+      },
+      promptTemplates: structuredClone(defaultPromptTemplates),
+      api: {
+        provider: "OpenRouter",
+        model: "openai/gpt-4.1-mini",
+        apiKey: "",
+        baseUrl: "https://openrouter.ai/api/v1",
+        connected: false,
+        lastTest: ""
+      },
+      export: {
+        format: "txt",
+        scope: "all",
+        prefix: "朋友圈AI助理-发布记录"
+      },
+      knowledgeBase: {
+        type: "本地知识库",
+        syncMode: "手动同步",
+        path: "/Users/xiaomin/Documents/Obsidian/肖沫内容资产库",
+        include: "朋友圈内容、公众号文章、学员案例、课程方法论、咨询复盘",
+        notes: "",
+        connected: false,
+        lastTest: ""
+      },
+      profile: {
+        name: "肖沫",
+        audience: "想稳定发朋友圈、但经常缺选题的自媒体人",
+        value: "帮他们把日常知识、观点和案例，变成 30 天朋友圈选题和内容",
+        goal: "30 天不缺选题：每天知道发什么、从哪个知识来、发完怎么复盘。",
+        tone: "真诚、清醒、具体；不硬凑、不标题党、不空泛讲大道理。"
+      },
+      materials: [
+        { id: "m1", type: "观点素材", title: "先稳定选题，再追爆款", content: "朋友圈最先稳定的不是爆款，而是每天知道自己为什么发、发给谁看、想让对方记住什么。" },
+        { id: "m2", type: "日常素材", title: "整理学员聊天记录", content: "今天翻了十几条学员聊天记录，发现很多好选题都藏在真实提问里，不需要硬想。" },
+        { id: "m3", type: "经验素材", title: "选题三步法", content: "先写真实事件，再提炼一个判断，最后补一个读者可行动的小建议，这样朋友圈会更自然。" },
+        { id: "m4", type: "案例素材", title: "连续 7 天不断更", content: "一个自媒体人以前三天打鱼两天晒网，用选题日历后连续 7 天发朋友圈，私信咨询明显变多。" },
+        { id: "m5", type: "互动素材", title: "读者最想看什么", content: "你们更想看我写账号定位、朋友圈选题，还是内容转化？我想把下周内容做得更贴近真实问题。" },
+        { id: "m6", type: "转化素材", title: "30 天朋友圈陪跑", content: "如果你也卡在不知道发什么，我会开放少量 30 天朋友圈陪跑名额，先从账号定位和知识库开始。" }
+      ],
+      plan: [],
+      outputs: []
+    };
+
+    let state = loadState();
+    if (!["OpenRouter", "OpenAI", "DeepSeek", "Anthropic"].includes(state.api.provider)) {
+      state.api.provider = "OpenRouter";
+      state.api.model = state.api.model || "openai/gpt-4.1-mini";
+      state.api.baseUrl = state.api.baseUrl || providerBaseUrl(state.api.provider);
+      state.api.connected = false;
+    }
+    if (state.activeFilter === ["待录入", "效果"].join("")) state.activeFilter = "待复盘";
+    if (state.knowledgeBase.type === ["本地", "素材", "库"].join("")) state.knowledgeBase.type = "本地知识库";
+    state.profile.goal = (state.profile.goal || "").replace(["从哪个", "素材", "来"].join(""), "从哪个知识来");
+    state.profile.value = (state.profile.value || "").replace(["日常", "素材"].join(""), "日常知识");
+    Object.keys(state.promptTemplates || {}).forEach(type => {
+      state.promptTemplates[type] = String(state.promptTemplates[type] || "").replaceAll(["输入", "素材"].join(""), "引用知识");
+    });
+    (state.materials || []).forEach(item => {
+      item.content = String(item.content || "").replaceAll(["素材", "库"].join(""), "知识库");
+    });
+    if (!state.plan.length) state.plan = buildPlan();
+    if (!state.activeTaskId) state.activeTaskId = state.plan[state.selectedDay - 1].tasks[0].id;
+    let activePromptType = Object.keys(typeMap)[0];
+
+    const $ = selector => document.querySelector(selector);
+    const grid = $("#calendarGrid");
+    const taskList = $("#taskList");
+    const sourceModal = $("#sourceModal");
+    const profileModal = $("#profileModal");
+    const knowledgeModal = $("#knowledgeModal");
+    const planModal = $("#planModal");
+    const aiModal = $("#aiModal");
+    const promptModal = $("#promptModal");
+    const apiModal = $("#apiModal");
+    const exportModal = $("#exportModal");
+    const knowledgeConfigModal = $("#knowledgeConfigModal");
+    const recordModal = $("#recordModal");
+    const toast = $("#toast");
+    const rightContent = $("#rightContent");
+
+    function loadState() {
+      try {
+        return mergeState(structuredClone(defaultState), JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"));
+      } catch (error) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function mergeState(base, saved) {
+      Object.entries(saved || {}).forEach(([key, value]) => {
+        if (value && typeof value === "object" && !Array.isArray(value) && base[key] && typeof base[key] === "object" && !Array.isArray(base[key])) {
+          base[key] = mergeState(base[key], value);
+        } else {
+          base[key] = value;
+        }
+      });
+      return base;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function buildPlan() {
+      const sequence = ["观点选题", "日常选题", "经验选题", "案例选题", "互动选题", "转化选题"];
+      const topics = [
+        "今天最想让读者记住的一个判断",
+        "最近一个真实日常，背后有什么内容启发",
+        "一次踩坑或复盘，整理成可复用经验",
+        "一个前后变化明显的小案例",
+        "问一个让读者容易回复的问题",
+        "自然介绍一个服务/产品入口"
+      ];
+      return Array.from({ length: 30 }, (_, index) => {
+        const day = index + 1;
+        const date = new Date(2026, 5, 1 + index);
+        const mainType = sequence[index % sequence.length];
+        const auxType = sequence[(index + 2) % sequence.length];
+        const salesType = day % 5 === 0 ? "转化选题" : sequence[(index + 3) % sequence.length];
+        return {
+          day,
+          dateLabel: `${date.getMonth() + 1}月${date.getDate()}日`,
+          weekday: weekdays[index % 7],
+          label: mainType,
+          tasks: [
+            createTask(day, 1, mainType, "上午 9:00 - 10:00", topics[index % topics.length]),
+            createTask(day, 2, auxType, "中午 12:00 - 13:00", topics[(index + 1) % topics.length]),
+            createTask(day, 3, salesType, "晚上 20:00 - 21:00", topics[(index + 2) % topics.length])
+          ]
+        };
+      });
+    }
+
+    function createTask(day, slot, type, time, prompt) {
+      const meta = typeMap[type];
+      return {
+        id: `d${day}-t${slot}`,
+        type,
+        time,
+        prompt,
+        goal: meta.goal,
+        status: "待创作",
+        sourceIds: [],
+        draft: ""
+      };
+    }
+
+    function escapeHtml(value) {
+      return String(value || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+    }
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add("show");
+      window.setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function showModal(modal) {
+      modal.classList.add("show");
+    }
+
+    function hideModals() {
+      document.querySelectorAll(".modal-mask").forEach(modal => modal.classList.remove("show"));
+    }
+
+    function currentDay() {
+      return state.plan.find(item => item.day === state.selectedDay) || state.plan[0];
+    }
+
+    function currentTask() {
+      return currentDay().tasks.find(task => task.id === state.activeTaskId) || currentDay().tasks[0];
+    }
+
+    function findTaskById(taskId) {
+      for (const day of state.plan) {
+        const task = day.tasks.find(item => item.id === taskId);
+        if (task) return { day, task };
+      }
+      return { day: currentDay(), task: currentTask() };
+    }
+
+    function render() {
+      renderCounts();
+      renderCalendar();
+      renderTasks();
+      renderSources();
+      renderKnowledge();
+      renderRightContent();
+      fillProfileForm();
+      syncControls();
+      saveState();
+    }
+
+    function syncControls() {
+      const calendarModel = $("#calendarModel");
+      const historySearch = $("#historySearch");
+      if (calendarModel && calendarModel.value !== state.ai.calendarModel) calendarModel.value = state.ai.calendarModel;
+      if (historySearch && historySearch.value !== state.searchKeyword) historySearch.value = state.searchKeyword || "";
+      $("#apiStatusLabel").textContent = state.api.connected ? "已配置" : "未连接";
+      $("#setupHint").classList.toggle("show", !state.api.connected);
+      $("#exportFormatLabel").textContent = state.export.format.toUpperCase();
+      $("#kbStatusLabel").textContent = state.knowledgeBase.connected ? "已连接" : state.knowledgeBase.type;
+      document.querySelectorAll("#tabs button").forEach(item => {
+        item.classList.toggle("active", item.dataset.tab === state.activeTab);
+      });
+      document.querySelectorAll("#filters button").forEach(item => {
+        item.classList.toggle("active", item.textContent.trim() === state.activeFilter);
+      });
+    }
+
+    function renderCounts() {
+      const counts = state.materials.reduce((acc, item) => {
+        acc[item.type] = (acc[item.type] || 0) + 1;
+        return acc;
+      }, {});
+      $("#profileCount").textContent = state.profile.name ? "已完成" : "待完善";
+      $("#knowledgeCount").textContent = state.materials.length;
+      $("#calendarCount").textContent = `${state.plan.length} 天`;
+      $("#reviewCount").textContent = `${score()} 分`;
+      $("#allMaterialCount").textContent = state.materials.length;
+      ["观点素材", "日常素材", "经验素材", "案例素材", "互动素材", "转化素材"].forEach(type => {
+        const el = document.getElementById(`count-${type}`);
+        if (el) el.textContent = counts[type] || 0;
+      });
+      $("#todayGoalText").textContent = state.profile.goal;
+      $("#scoreNum").textContent = `+${score()}`;
+      $("#scoreText").textContent = state.outputs.length
+        ? "系统会根据已发布内容、引用知识和选题结构，给出下一轮优化动作。"
+        : "先生成并发布几条内容，右侧会开始形成复盘判断。";
+    }
+
+    function score() {
+      const published = state.outputs.filter(item => ["已发布", "待复盘", "已复盘"].includes(item.status)).length;
+      const reviewed = state.outputs.filter(item => item.status === "已复盘" || hasFeedback(item)).length;
+      const referenced = state.outputs.filter(item => (item.sources || []).length).length;
+      return Math.min(99, 8 + state.materials.length * 2 + published * 5 + reviewed * 8 + referenced * 3);
+    }
+
+    function hasFeedback(item) {
+      const feedback = normalizeFeedback(item);
+      return Boolean(feedback.likes || feedback.comments || feedback.messages || feedback.consults || feedback.note);
+    }
+
+    function normalizeFeedback(item = {}) {
+      const feedback = item.feedback || {};
+      return {
+        likes: Number(feedback.likes || 0),
+        comments: Number(feedback.comments || 0),
+        messages: Number(feedback.messages || 0),
+        consults: Number(feedback.consults || 0),
+        note: feedback.note || item.effect || ""
+      };
+    }
+
+    function renderCalendar() {
+      grid.innerHTML = state.plan.map((day, index) => {
+        const outputs = state.outputs.filter(item => item.day === day.day);
+        const hasPublished = outputs.some(item => ["已发布", "待复盘", "已复盘"].includes(item.status));
+        const hasDraft = outputs.some(item => item.status === "草稿");
+        const needSource = day.tasks.some(task => task.type === "转化选题" && !task.sourceIds.length);
+        return `
+          <button class="day ${day.day === state.selectedDay ? "active" : ""}" data-day="${day.day}">
+            <strong>${day.weekday}<br>${day.dateLabel}</strong>
+            <small>${day.label}</small>
+            <div class="dots">
+              <i class="dot ${hasPublished ? "green" : ""}"></i>
+              <i class="dot ${hasDraft ? "blue" : ""}"></i>
+              <i class="dot ${needSource ? "red" : ""}"></i>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderTasks() {
+      const day = currentDay();
+      $("#taskDateTitle").textContent = `${day.dateLabel}${day.day === 1 ? "（今天）" : ""}`;
+      $("#taskCountLabel").textContent = `今日 ${day.tasks.length} 条创作任务`;
+      taskList.innerHTML = day.tasks.map(task => {
+        const meta = typeMap[task.type];
+        const selected = task.id === state.activeTaskId;
+        const knowledgeCount = task.sourceIds.length;
+        const status = task.status || "待生成";
+        const shortType = task.type.replace("选题", "");
+        const isPublished = ["待复盘", "已复盘"].includes(status);
+        const primaryButton = status === "待复盘" || status === "已复盘"
+          ? `<button class="dark-btn" data-task-feedback="${task.id}">录入反馈</button>`
+          : task.draft
+            ? `<button class="dark-btn" data-copy="${task.id}">复制发布</button>`
+            : `<button class="dark-btn" data-generate="${task.id}">生成朋友圈</button>`;
+        const publishButton = task.draft && !isPublished
+          ? `<button class="red-btn" data-publish="${task.id}">标记发布</button>`
+          : "";
+        return `
+          <article class="task" data-task="${task.id}" style="${selected ? "outline:2px solid rgba(220,0,2,.18)" : ""}">
+            <div class="task-header">
+              <div class="task-type"><span class="type-mark">${meta.mark}</span>${task.type} · ${task.goal}</div>
+              <span class="time-pill">${task.time}｜${status}</span>
+            </div>
+            <div class="task-body">
+              <div class="logic-note" style="margin-top:0;">这张卡用来生成一条【${shortType}】朋友圈。选题意图：${meta.note}</div>
+              <div class="prompt-row">
+                <textarea data-prompt="${task.id}" placeholder="补充你的想法。也可以先引用内容资产，让 AI 根据你的观点、案例或日常记录生成。">${escapeHtml(task.prompt)}</textarea>
+              </div>
+              <div class="task-flow"><span>1 引用内容资产</span><span>2 补充想法</span><span>3 生成朋友圈</span><span>4 复制发布</span><span>5 录入反馈</span></div>
+              <div class="task-controls">
+                <button class="mini-btn" data-open-source="${task.id}">引用内容资产</button>
+                <button class="mini-btn" data-polish="${task.id}">重新改写</button>
+                <div class="task-actions primary">
+                  ${primaryButton}
+                  ${publishButton}
+                </div>
+              </div>
+              <div class="logic-note">${knowledgeCount ? `已引用 ${knowledgeCount} 条内容资产。` : state.materials.length ? "可生成，但建议先引用内容资产，这样内容会更像你。" : "知识库还是空的，建议先添加观点、案例或日常记录。"}</div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderSources() {
+      const keyword = $("#sourceSearch").value.trim();
+      const filter = $("#sourceFilter").value;
+      const task = currentTask();
+      const list = state.materials.filter(item => {
+        const matchText = `${item.title} ${item.content}`.includes(keyword);
+        const matchType = filter === "全部分类" || item.type === filter;
+        return matchText && matchType;
+      });
+      $("#sourceList").innerHTML = list.length ? list.map(item => `
+        <button class="source ${task.sourceIds.includes(item.id) ? "selected" : ""}" data-source="${item.id}">
+          <span class="check"></span><span>${escapeHtml(item.title)}</span><span class="tag">${escapeHtml(item.type)}</span>
+        </button>
+      `).join("") : `<div class="empty">没有匹配内容资产</div>`;
+    }
+
+    function renderKnowledge() {
+      $("#knowledgeList").innerHTML = state.materials.map(item => `
+        <article class="result-card">
+          <div class="result-meta"><span>${escapeHtml(item.type)}</span><span class="tag">${escapeHtml(item.title)}</span></div>
+          <p>${escapeHtml(item.content)}</p>
+          <div class="task-actions" style="margin-top:8px;"><button class="mini-btn" data-delete-material="${item.id}">删除</button></div>
+        </article>
+      `).join("") || `<div class="empty">还没有可引用内容。先粘贴你的观点、案例或学员反馈。</div>`;
+    }
+
+    function matchesOutputFilter(item) {
+      if (state.activeFilter === "已收藏") return Boolean(item.favorite);
+      if (state.activeFilter === "待复盘") return ["已发布", "待复盘"].includes(item.status) && !hasFeedback(item);
+      if (state.activeFilter === "已发布") return ["已发布", "待复盘", "已复盘"].includes(item.status);
+      if (state.activeFilter !== "全部") return item.status === state.activeFilter;
+      return true;
+    }
+
+    function matchesOutputSearch(item) {
+      const keyword = (state.searchKeyword || "").trim();
+      if (!keyword) return true;
+      const haystack = [
+        item.dateLabel,
+        item.type,
+        item.title,
+        item.content,
+        item.status,
+        normalizeFeedback(item).note,
+        ...(item.sources || []).flatMap(source => [source.title, source.type, source.content])
+      ].join(" ");
+      return haystack.includes(keyword);
+    }
+
+    function renderRightContent() {
+      const tab = state.activeTab;
+      const filtered = state.outputs.filter(item => matchesOutputFilter(item) && matchesOutputSearch(item));
+      const published = state.outputs.filter(item => ["已发布", "待复盘", "已复盘"].includes(item.status));
+      const caseCount = state.outputs.filter(item => item.type === "案例选题").length;
+      const dailyCount = state.outputs.filter(item => item.type === "日常选题").length;
+      const conversionCount = state.outputs.filter(item => item.type === "转化选题").length;
+      const effectCount = published.filter(hasFeedback).length;
+      const nextAction = !state.outputs.length
+        ? "先生成 3 条朋友圈草稿，并至少标记发布 1 条，系统才会开始形成复盘。"
+        : published.length && effectCount < published.length
+          ? "还有已发布内容没有录入反馈，先补齐点赞、评论、私信或咨询记录，复盘才会更准确。"
+        : caseCount < 2
+          ? "案例内容不足，下周补 3 条案例型朋友圈，用前后变化建立信任。"
+          : dailyCount < 2
+            ? "日常内容偏少，下周补 2 条生活观察，让账号更像真人。"
+            : conversionCount < 1
+              ? "转化入口还不清晰，补 1 条自然介绍服务/产品的朋友圈。"
+              : "结构已经比较均衡，下一步记录发布后的私信、点赞和评论，再调整比例。";
+      if (tab === "daily") {
+        rightContent.innerHTML = `<article class="result-card"><div class="result-meta"><span>每日资产</span><span class="tag red">输入回流</span></div><h3>日常、观点、案例会进入知识库</h3><p>每天把真实发生的事沉淀成可引用内容，下一次生成朋友圈时就能直接调用。</p><div class="task-actions" style="margin-top:10px;"><button class="mini-btn" data-open-record>录入已发布内容</button><button class="mini-btn" data-open-knowledge-card>补充内容资产</button></div></article>`;
+        return;
+      }
+      if (tab === "week") {
+        rightContent.innerHTML = `<article class="result-card"><div class="result-meta"><span>本周复盘</span><span class="tag red">${state.outputs.length} 条输出 · ${published.length} 条已发布</span></div><h3>下一步动作</h3><p>${nextAction}</p><div class="logic-note">已录入反馈 ${effectCount} 条。复盘优先看“发布后有没有回复、有没有咨询、哪类选题更容易被记住”。</div></article>`;
+        return;
+      }
+      if (tab === "trend") {
+        rightContent.innerHTML = `<article class="result-card"><div class="result-meta"><span>趋势洞察</span><span class="tag red">选题功能</span></div><h3>朋友圈被拆成不同发布任务</h3><p>观点负责判断，日常负责真实，经验负责方法，案例负责信任，互动负责回复，转化负责入口。</p><div class="task-actions" style="margin-top:10px;"><button class="mini-btn" data-open-plan-card>重新规划 30 天</button></div></article>`;
+        return;
+      }
+      rightContent.innerHTML = filtered.length ? filtered.map(outputCard).join("") : `<div class="empty">没有匹配内容。可以先生成内容，或切换筛选条件。</div>`;
+    }
+
+    function outputCard(item) {
+      const sources = item.sources || [];
+      const feedback = normalizeFeedback(item);
+      const feedbackText = hasFeedback(item)
+        ? `发布反馈：${feedback.likes} 赞 / ${feedback.comments} 评论 / ${feedback.messages} 私信 / ${feedback.consults} 咨询${feedback.note ? `；${feedback.note}` : ""}`
+        : "";
+      return `
+        <article class="result-card">
+          <div class="result-meta"><span>${item.dateLabel} · ${escapeHtml(item.type)}${item.favorite ? " · 已收藏" : ""}</span><span class="tag red">${escapeHtml(item.status)}</span></div>
+          <h3>${escapeHtml(item.title)}</h3>
+          <p>${escapeHtml(item.content)}</p>
+          ${feedbackText ? `<div class="logic-note">${escapeHtml(feedbackText)}</div>` : ""}
+          <div class="source-list" style="margin-top:9px;">${sources.length ? sources.map(source => `<div class="source"><span class="check"></span><span>${escapeHtml(source.title)}</span><span class="tag">${escapeHtml(source.type)}</span></div>`).join("") : `<div class="source"><span class="check"></span><span>手动录入内容</span><span class="tag">无引用知识</span></div>`}</div>
+          <div class="task-actions" style="margin-top:10px;">
+            <button class="mini-btn" data-output-copy="${item.id}">复制</button>
+            <button class="mini-btn" data-output-favorite="${item.id}">${item.favorite ? "取消收藏" : "收藏"}</button>
+            <button class="mini-btn" data-output-effect="${item.id}">录入反馈</button>
+            <button class="red-btn" data-output-publish="${item.id}">${["已发布", "待复盘", "已复盘"].includes(item.status) ? item.status : "标记发布"}</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function fillAiForm() {
+      $("#aiDefaultModel").value = state.ai.model || "DeepSeek";
+      $("#aiStyle").value = state.ai.style || "自然口语";
+      $("#aiRule").value = state.ai.rule || "";
+    }
+
+    function renderPromptTemplateForm() {
+      const types = Object.keys(typeMap);
+      if (!types.includes(activePromptType)) activePromptType = types[0];
+      const active = activePromptType;
+      $("#promptTemplateList").innerHTML = `
+        <div class="template-tabs" id="promptTemplateTabs">
+          ${types.map(type => `
+            <button type="button" class="${type === active ? "active" : ""}" data-template-tab="${escapeHtml(type)}">
+              <span>${escapeHtml(type)}</span>
+              <small>${escapeHtml(typeMap[type].goal)}</small>
+            </button>
+          `).join("")}
+        </div>
+        <section class="template-editor">
+          <div class="template-editor-head">
+            <div>
+              <h3>${escapeHtml(active)}</h3>
+              <p>${escapeHtml(typeMap[active].note)}</p>
+            </div>
+            <span class="tag red">可编辑</span>
+          </div>
+          <textarea data-active-prompt-template="${escapeHtml(active)}">${escapeHtml(state.promptTemplates[active] || defaultPromptTemplates[active])}</textarea>
+          <div class="logic-note">这个模板会用于生成「${escapeHtml(active)}」任务；保存后，下一次生成内容会自动调用它。</div>
+        </section>
+      `;
+    }
+
+    function syncActivePromptTemplate() {
+      const input = document.querySelector("[data-active-prompt-template]");
+      if (!input) return;
+      const type = input.dataset.activePromptTemplate;
+      state.promptTemplates[type] = input.value.trim() || defaultPromptTemplates[type];
+    }
+
+    function openPromptConfig() {
+      renderPromptTemplateForm();
+      showModal(promptModal);
+    }
+
+    function savePromptTemplates() {
+      syncActivePromptTemplate();
+      hideModals();
+      saveState();
+      render();
+      showToast("提示词模板已保存，后续生成会按模板执行");
+    }
+
+    function resetPromptTemplates() {
+      state.promptTemplates = structuredClone(defaultPromptTemplates);
+      renderPromptTemplateForm();
+      saveState();
+      showToast("已恢复默认提示词模板");
+    }
+
+    function providerBaseUrl(provider) {
+      const map = {
+        OpenRouter: "https://openrouter.ai/api/v1",
+        OpenAI: "https://api.openai.com/v1",
+        DeepSeek: "https://api.deepseek.com/v1",
+        Anthropic: "https://api.anthropic.com/v1"
+      };
+      return map[provider] || "";
+    }
+
+    function fillApiForm() {
+      $("#apiProvider").value = state.api.provider;
+      $("#apiModel").value = state.api.model;
+      $("#apiKey").value = state.api.apiKey;
+      $("#apiBaseUrl").value = state.api.baseUrl || providerBaseUrl(state.api.provider);
+      $("#apiTestResult").textContent = state.api.lastTest || "尚未测试连接。配置完成后，生成内容会通过这里的接口请求真实模型。";
+    }
+
+    function openApiConfig() {
+      fillApiForm();
+      showModal(apiModal);
+    }
+
+    function saveApiConfig() {
+      state.api.provider = $("#apiProvider").value;
+      state.api.model = $("#apiModel").value.trim() || "openai/gpt-4.1-mini";
+      state.api.apiKey = $("#apiKey").value.trim();
+      state.api.baseUrl = $("#apiBaseUrl").value.trim() || providerBaseUrl(state.api.provider);
+      state.api.connected = Boolean(state.api.apiKey && state.api.model && state.api.baseUrl);
+      hideModals();
+      saveState();
+      render();
+      showToast("API 配置已保存");
+    }
+
+    async function testApiConfig() {
+      state.api.provider = $("#apiProvider").value;
+      state.api.model = $("#apiModel").value.trim() || "openai/gpt-4.1-mini";
+      state.api.apiKey = $("#apiKey").value.trim();
+      state.api.baseUrl = $("#apiBaseUrl").value.trim() || providerBaseUrl(state.api.provider);
+      const provider = $("#apiProvider").value;
+      if (!state.api.apiKey || !state.api.model || !state.api.baseUrl) {
+        const message = "请先填写 API Key、模型名和 Base URL。";
+        $("#apiTestResult").textContent = message;
+        state.api.lastTest = message;
+        state.api.connected = false;
+        saveState();
+        syncControls();
+        return;
+      }
+      $("#apiTestResult").textContent = "正在请求真实模型测试连接...";
+      try {
+        await callAI({
+          taskType: "连接测试",
+          promptTemplate: "请只回复：连接成功",
+          profile: state.profile,
+          knowledgeItems: [],
+          userInput: "测试 API 是否可用。",
+          apiConfig: state.api,
+          maxTokens: 32
+        });
+        const message = `${provider} 连接成功，后续生成会使用 ${state.api.model}。`;
+        $("#apiTestResult").textContent = message;
+        state.api.lastTest = message;
+        state.api.connected = true;
+        showToast(message);
+      } catch (error) {
+        const message = `连接失败：${error.message}`;
+        $("#apiTestResult").textContent = message;
+        state.api.lastTest = message;
+        state.api.connected = false;
+        showToast(message);
+      }
+      saveState();
+      syncControls();
+    }
+
+    function fillExportForm() {
+      $("#exportFormat").value = state.export.format;
+      $("#exportScope").value = state.export.scope;
+      $("#exportPrefix").value = state.export.prefix;
+    }
+
+    function openExportConfig() {
+      fillExportForm();
+      showModal(exportModal);
+    }
+
+    function saveExportConfig() {
+      state.export.format = $("#exportFormat").value;
+      state.export.scope = $("#exportScope").value;
+      state.export.prefix = $("#exportPrefix").value.trim() || "朋友圈AI助理-发布记录";
+      hideModals();
+      saveState();
+      render();
+      showToast("导出设置已保存");
+    }
+
+    function fillKnowledgeConfigForm() {
+      $("#kbType").value = state.knowledgeBase.type;
+      $("#kbSyncMode").value = state.knowledgeBase.syncMode;
+      $("#kbPath").value = state.knowledgeBase.path;
+      $("#kbInclude").value = state.knowledgeBase.include;
+      $("#kbNotes").value = state.knowledgeBase.notes;
+    }
+
+    function openKnowledgeConfig() {
+      fillKnowledgeConfigForm();
+      showModal(knowledgeConfigModal);
+    }
+
+    function saveKnowledgeConfig() {
+      state.knowledgeBase.type = $("#kbType").value;
+      state.knowledgeBase.syncMode = $("#kbSyncMode").value;
+      state.knowledgeBase.path = $("#kbPath").value.trim();
+      state.knowledgeBase.include = $("#kbInclude").value.trim();
+      state.knowledgeBase.notes = $("#kbNotes").value.trim();
+      state.knowledgeBase.connected = Boolean(state.knowledgeBase.notes || state.knowledgeBase.path);
+      hideModals();
+      saveState();
+      render();
+      showToast("知识库配置已保存，生成时会参考知识片段");
+    }
+
+    function testKnowledgeConfig() {
+      const path = $("#kbPath").value.trim();
+      const notes = $("#kbNotes").value.trim();
+      const message = path || notes
+        ? "已读取当前配置。浏览器本地版无法直接扫描磁盘目录，真实产品需要桌面端/后端服务接入 Obsidian。"
+        : "请填写 Vault 路径，或粘贴临时知识片段。";
+      state.knowledgeBase.lastTest = message;
+      state.knowledgeBase.connected = Boolean(path || notes);
+      saveState();
+      showToast(message);
+      syncControls();
+    }
+
+    function fillProfileForm() {
+      $("#profileName").value = state.profile.name;
+      $("#profileAudience").value = state.profile.audience;
+      $("#profileValue").value = state.profile.value;
+      $("#profileGoal").value = state.profile.goal;
+      $("#profileTone").value = state.profile.tone;
+    }
+
+    function ensureApiReady() {
+      const ready = Boolean(state.api.apiKey && state.api.model && (state.api.baseUrl || providerBaseUrl(state.api.provider)));
+      state.api.connected = ready;
+      if (!ready) {
+        saveState();
+        render();
+        openApiConfig();
+        showToast("请先完成 AI/API 配置，再生成内容");
+      }
+      return ready;
+    }
+
+    function buildAIUserPrompt({ taskType, promptTemplate, profile, knowledgeItems, userInput, polish }) {
+      const knowledgeText = knowledgeItems.length
+        ? knowledgeItems.map((item, index) => `${index + 1}. ${item.title}（${item.type}）：${item.content}`).join("\n")
+        : "暂无已引用知识。";
+      return [
+        `任务类型：${taskType}`,
+        `是否改写：${polish ? "是，请在保留意思的基础上改得更自然" : "否，请生成一条新的朋友圈草稿"}`,
+        `账号名称：${profile.name}`,
+        `目标读者：${profile.audience}`,
+        `账号方向：${profile.value}`,
+        `朋友圈风格/禁忌：${profile.tone}`,
+        `用户补充想法：${userInput || "无"}`,
+        `引用知识：\n${knowledgeText}`,
+        `提示词模板：\n${promptTemplate}`,
+        `输出要求：只输出朋友圈正文，不要解释生成过程；保留真实感，不要夸大，不要写成公众号文章。`
+      ].join("\n\n");
+    }
+
+    async function callAI({ taskType, promptTemplate, profile, knowledgeItems, userInput, apiConfig, polish = false, maxTokens = 900 }) {
+      const provider = apiConfig.provider;
+      const baseUrl = (apiConfig.baseUrl || providerBaseUrl(provider)).replace(/\/$/, "");
+      const model = apiConfig.model;
+      const apiKey = apiConfig.apiKey;
+      if (!apiKey || !model || !baseUrl) throw new Error("API Key、模型名或 Base URL 缺失");
+      const userPrompt = buildAIUserPrompt({ taskType, promptTemplate, profile, knowledgeItems, userInput, polish });
+
+      if (provider === "Anthropic") {
+        const response = await fetch(`${baseUrl}/messages`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": apiKey,
+            "anthropic-version": "2023-06-01"
+          },
+          body: JSON.stringify({
+            model,
+            max_tokens: maxTokens,
+            system: "你是朋友圈内容助理，负责把用户知识库和账号定位转成自然、可信、可发布的朋友圈。",
+            messages: [{ role: "user", content: userPrompt }]
+          })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error?.message || `HTTP ${response.status}`);
+        const text = (data.content || []).map(block => block.text || "").join("").trim();
+        if (!text) throw new Error("模型没有返回内容");
+        return text;
+      }
+
+      const headers = {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`
+      };
+      if (provider === "OpenRouter") {
+        headers["HTTP-Referer"] = location.origin || "http://127.0.0.1";
+        headers["X-Title"] = "朋友圈 AI 助理";
+      }
+      const response = await fetch(`${baseUrl}/chat/completions`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          model,
+          temperature: 0.72,
+          max_tokens: maxTokens,
+          messages: [
+            { role: "system", content: "你是朋友圈内容助理，负责把用户知识库和账号定位转成自然、可信、可发布的朋友圈。" },
+            { role: "user", content: userPrompt }
+          ]
+        })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error?.message || data.message || `HTTP ${response.status}`);
+      const text = data.choices?.[0]?.message?.content?.trim();
+      if (!text) throw new Error("模型没有返回内容");
+      return text;
+    }
+
+    async function generateDraft(taskId, polish = false, silent = false) {
+      if (!ensureApiReady()) return false;
+      const { day, task } = findTaskById(taskId);
+      const promptInput = document.querySelector(`[data-prompt="${taskId}"]`);
+      const prompt = promptInput?.value.trim() || task.prompt;
+      task.prompt = prompt;
+      const sources = (task.sourceIds.length ? task.sourceIds : [autoSource(task.type)])
+        .map(id => state.materials.find(item => item.id === id))
+        .filter(Boolean);
+      const templateText = state.promptTemplates[task.type] || defaultPromptTemplates[task.type];
+      const knowledgeItems = [
+        ...sources,
+        ...(state.knowledgeBase.notes ? [{ id: "kb-notes", type: "临时知识", title: "知识库连接配置中的临时知识片段", content: state.knowledgeBase.notes }] : [])
+      ];
+      task.status = "生成中";
+      saveState();
+      if (!silent) render();
+      let content = "";
+      try {
+        content = await callAI({
+          taskType: task.type,
+          promptTemplate: `${templateText}\n\n额外要求：${state.ai.rule || "无"}`,
+          profile: state.profile,
+          knowledgeItems,
+          userInput: prompt,
+          apiConfig: state.api,
+          polish
+        });
+      } catch (error) {
+        task.status = task.draft ? "已生成" : "待生成";
+        saveState();
+        if (!silent) {
+          render();
+          showToast(`生成失败：${error.message}`);
+        }
+        return false;
+      }
+      task.draft = content;
+      task.status = "已生成";
+      const output = {
+        id: `o-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        day: day.day,
+        dateLabel: day.dateLabel,
+        type: task.type,
+        title: `${task.type}｜${task.goal}`,
+        content,
+        status: "草稿",
+        favorite: false,
+        effect: "",
+        feedback: { likes: 0, comments: 0, messages: 0, consults: 0, note: "" },
+        model: state.api.model || state.ai.model,
+        style: state.ai.style,
+        promptTemplate: templateText,
+        apiProvider: state.api.provider,
+        knowledgeBase: state.knowledgeBase.connected ? state.knowledgeBase.type : "本地知识库",
+        rule: state.ai.rule || "",
+        sources
+      };
+      state.outputs.unshift(output);
+      saveState();
+      if (!silent) {
+        render();
+        const modelName = state.api.connected ? state.api.model : state.ai.model;
+        showToast(polish ? `已用 ${modelName} 改写并同步到右侧` : `已用 ${modelName} 生成内容，并同步到右侧`);
+      }
+      return true;
+    }
+
+    async function generateWeek() {
+      if (!ensureApiReady()) return;
+      const start = Math.floor((state.selectedDay - 1) / 7) * 7;
+      const days = state.plan.slice(start, Math.min(start + 7, state.plan.length));
+      let generated = 0;
+      for (const day of days) {
+        for (const task of day.tasks) {
+          const ok = await generateDraft(task.id, false, true);
+          if (ok) generated += 1;
+        }
+      }
+      saveState();
+      render();
+      showToast(generated ? `已生成 ${generated} 条朋友圈草稿` : "没有生成成功，请检查 AI/API 配置或模型返回");
+    }
+
+    function autoSource(type) {
+      const sourceMap = {
+        "观点选题": "观点素材",
+        "日常选题": "日常素材",
+        "经验选题": "经验素材",
+        "案例选题": "案例素材",
+        "互动选题": "互动素材",
+        "转化选题": "转化素材"
+      };
+      const preferred = sourceMap[type] || "观点素材";
+      return (state.materials.find(item => item.type === preferred) || state.materials[0] || {}).id;
+    }
+
+    async function publishTask(taskId) {
+      const task = currentDay().tasks.find(item => item.id === taskId);
+      if (!task.draft) {
+        const ok = await generateDraft(taskId);
+        if (!ok) return;
+      }
+      task.status = "待复盘";
+      const output = state.outputs.find(item => item.day === currentDay().day && item.type === task.type);
+      if (output) output.status = hasFeedback(output) ? "已复盘" : "待复盘";
+      saveState();
+      render();
+      showToast("已标记发布，发布后记得录入反馈");
+    }
+
+    function openAiConfig() {
+      fillAiForm();
+      showModal(aiModal);
+    }
+
+    function saveAiConfig() {
+      state.ai.model = $("#aiDefaultModel").value;
+      state.ai.style = $("#aiStyle").value;
+      state.ai.rule = $("#aiRule").value.trim();
+      hideModals();
+      saveState();
+      render();
+      showToast("AI 生成配置已保存");
+    }
+
+    function openRecordModal(outputId = "") {
+      const output = outputId ? state.outputs.find(item => item.id === outputId) : null;
+      const task = currentTask();
+      const feedback = normalizeFeedback(output || {});
+      $("#recordDate").value = output?.dateLabel || currentDay().dateLabel;
+      $("#recordType").value = output?.type || task.type;
+      $("#recordContent").value = output?.content || task.draft || "";
+      $("#recordLikes").value = feedback.likes || "";
+      $("#recordComments").value = feedback.comments || "";
+      $("#recordMessages").value = feedback.messages || "";
+      $("#recordConsults").value = feedback.consults || "";
+      $("#recordEffect").value = feedback.note || "";
+      recordModal.dataset.editingOutput = outputId;
+      showModal(recordModal);
+    }
+
+    function saveRecord() {
+      const dateLabel = $("#recordDate").value.trim() || currentDay().dateLabel;
+      const type = $("#recordType").value;
+      const content = $("#recordContent").value.trim();
+      const feedback = {
+        likes: Number($("#recordLikes").value || 0),
+        comments: Number($("#recordComments").value || 0),
+        messages: Number($("#recordMessages").value || 0),
+        consults: Number($("#recordConsults").value || 0),
+        note: $("#recordEffect").value.trim()
+      };
+      if (!content) {
+        showToast("请粘贴已发布内容");
+        return;
+      }
+      const editingId = recordModal.dataset.editingOutput;
+      const existing = editingId ? state.outputs.find(item => item.id === editingId) : null;
+      if (existing) {
+        existing.dateLabel = dateLabel;
+        existing.type = type;
+        existing.content = content;
+        existing.feedback = feedback;
+        existing.effect = feedback.note;
+        existing.status = "已复盘";
+      } else {
+        state.outputs.unshift({
+          id: `o-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          day: currentDay().day,
+          dateLabel,
+          type,
+          title: `${type}｜手动录入`,
+          content,
+          status: "已复盘",
+          favorite: false,
+          effect: feedback.note,
+          feedback,
+          sources: []
+        });
+      }
+      recordModal.dataset.editingOutput = "";
+      hideModals();
+      saveState();
+      render();
+      showToast("发布反馈已保存，并进入复盘统计");
+    }
+
+    function copyText(text, message = "已复制") {
+      navigator.clipboard?.writeText(text);
+      showToast(message);
+    }
+
+    function findOutput(id) {
+      return state.outputs.find(item => item.id === id);
+    }
+
+    function toggleOutputFavorite(id) {
+      const output = findOutput(id);
+      if (!output) return;
+      output.favorite = !output.favorite;
+      saveState();
+      render();
+      showToast(output.favorite ? "已收藏这条内容" : "已取消收藏");
+    }
+
+    function publishOutput(id) {
+      const output = findOutput(id);
+      if (!output) return;
+      output.status = hasFeedback(output) ? "已复盘" : "待复盘";
+      saveState();
+      render();
+      showToast("已标记发布，发布后记得录入反馈");
+    }
+
+    function exportOutputs() {
+      const items = exportItems();
+      if (!items.length) {
+        showToast("还没有可导出的内容");
+        return;
+      }
+      const file = buildExportFile(items);
+      const blob = new Blob([file.content], { type: `${file.mime};charset=utf-8` });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `${state.export.prefix}.${file.ext}`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      showToast(`已导出 ${state.export.format.toUpperCase()} 发布记录`);
+    }
+
+    function exportItems() {
+      if (state.export.scope === "published") return state.outputs.filter(item => ["已发布", "待复盘", "已复盘"].includes(item.status));
+      if (state.export.scope === "filtered") return state.outputs.filter(item => matchesOutputFilter(item) && matchesOutputSearch(item));
+      return state.outputs;
+    }
+
+    function buildExportFile(items) {
+      if (state.export.format === "json") {
+        return { ext: "json", mime: "application/json", content: JSON.stringify(items, null, 2) };
+      }
+      if (state.export.format === "csv") {
+        const header = ["日期", "类型", "状态", "标题", "内容", "引用知识", "点赞", "评论", "私信", "咨询", "复盘备注", "模型", "知识库"];
+        const rows = items.map(item => [
+          item.dateLabel,
+          item.type,
+          item.status,
+          item.title,
+          item.content,
+          (item.sources || []).map(source => `${source.title}（${source.type}）`).join("；") || "手动录入",
+          normalizeFeedback(item).likes,
+          normalizeFeedback(item).comments,
+          normalizeFeedback(item).messages,
+          normalizeFeedback(item).consults,
+          normalizeFeedback(item).note || "未录入",
+          item.model || state.ai.model,
+          item.knowledgeBase || "本地知识库"
+        ].map(csvCell).join(","));
+        return { ext: "csv", mime: "text/csv", content: `\ufeff${[header.join(","), ...rows].join("\n")}` };
+      }
+      if (state.export.format === "md") {
+        const content = items.map(item => {
+          const sourceText = (item.sources || []).map(source => `- ${source.title}（${source.type}）`).join("\n") || "- 手动录入";
+          const feedback = normalizeFeedback(item);
+          return `## ${item.dateLabel}｜${item.type}｜${item.status}\n\n### ${item.title}\n\n${item.content}\n\n### 引用知识\n${sourceText}\n\n### 发布反馈\n- 点赞：${feedback.likes}\n- 评论：${feedback.comments}\n- 私信：${feedback.messages}\n- 咨询：${feedback.consults}\n- 备注：${feedback.note || "未录入"}\n\n### 生成配置\n- 模型：${item.model || state.ai.model}\n- 知识库：${item.knowledgeBase || "本地知识库"}`;
+        }).join("\n\n---\n\n");
+        return { ext: "md", mime: "text/markdown", content };
+      }
+      const content = items.map(item => {
+        const sourceText = (item.sources || []).map(source => `- ${source.title}（${source.type}）`).join("\n") || "- 手动录入";
+        const feedback = normalizeFeedback(item);
+        return [
+          `【${item.dateLabel}｜${item.type}｜${item.status}】`,
+          item.title,
+          item.content,
+          `引用知识：\n${sourceText}`,
+          `发布反馈：${feedback.likes} 赞 / ${feedback.comments} 评论 / ${feedback.messages} 私信 / ${feedback.consults} 咨询${feedback.note ? `；${feedback.note}` : ""}`,
+          `模型：${item.model || state.ai.model}`,
+          `知识库：${item.knowledgeBase || "本地知识库"}`
+        ].join("\n");
+      }).join("\n\n---\n\n");
+      return { ext: "txt", mime: "text/plain", content };
+    }
+
+    function csvCell(value) {
+      return `"${String(value || "").replaceAll('"', '""')}"`;
+    }
+
+    function addMaterial() {
+      const title = $("#materialTitle").value.trim();
+      const type = $("#materialType").value;
+      const content = $("#materialContent").value.trim();
+      if (!title || !content) {
+        showToast("请填写内容标题和正文");
+        return;
+      }
+      state.materials.unshift({ id: `m-${Date.now()}`, title, type, content });
+      $("#materialTitle").value = "";
+      $("#materialContent").value = "";
+      saveState();
+      render();
+      showToast("内容资产已保存");
+    }
+
+    function openProfile() {
+      fillProfileForm();
+      showModal(profileModal);
+    }
+
+    function openKnowledge(type) {
+      if (type) $("#sourceFilter").value = type;
+      renderKnowledge();
+      showModal(knowledgeModal);
+    }
+
+    $("#openPromptConfig").addEventListener("click", openPromptConfig);
+    $("#openApiConfig").addEventListener("click", openApiConfig);
+    $("#setupApiBtn").addEventListener("click", openApiConfig);
+    $("#openExportConfig").addEventListener("click", openExportConfig);
+    $("#openKnowledgeConfig").addEventListener("click", openKnowledgeConfig);
+    $("#saveAiConfig").addEventListener("click", saveAiConfig);
+    $("#savePromptTemplates").addEventListener("click", savePromptTemplates);
+    $("#resetPromptTemplates").addEventListener("click", resetPromptTemplates);
+    $("#promptTemplateList").addEventListener("click", event => {
+      const tab = event.target.closest("[data-template-tab]");
+      if (!tab) return;
+      syncActivePromptTemplate();
+      activePromptType = tab.dataset.templateTab;
+      renderPromptTemplateForm();
+    });
+    $("#saveApiConfig").addEventListener("click", saveApiConfig);
+    $("#testApiConfig").addEventListener("click", testApiConfig);
+    $("#apiProvider").addEventListener("change", event => {
+      const baseUrl = providerBaseUrl(event.target.value);
+      if (baseUrl) $("#apiBaseUrl").value = baseUrl;
+      if (event.target.value === "OpenRouter" && !$("#apiModel").value.trim()) $("#apiModel").value = "openai/gpt-4.1-mini";
+      if (event.target.value === "DeepSeek" && !$("#apiModel").value.trim()) $("#apiModel").value = "deepseek-chat";
+      if (event.target.value === "OpenAI" && !$("#apiModel").value.trim()) $("#apiModel").value = "gpt-4.1-mini";
+      if (event.target.value === "Anthropic" && !$("#apiModel").value.trim()) $("#apiModel").value = "claude-sonnet-4-5";
+    });
+    $("#saveExportConfig").addEventListener("click", saveExportConfig);
+    $("#saveKnowledgeConfig").addEventListener("click", saveKnowledgeConfig);
+    $("#testKnowledgeConfig").addEventListener("click", testKnowledgeConfig);
+    $("#recordPublished").addEventListener("click", () => openRecordModal());
+    $("#saveRecord").addEventListener("click", saveRecord);
+    $("#exportBtn").addEventListener("click", exportOutputs);
+    $("#calendarModel").addEventListener("change", event => {
+      state.ai.calendarModel = event.target.value;
+      saveState();
+      showToast(`规划模型已切换为 ${state.ai.calendarModel}`);
+    });
+    $("#historySearch").addEventListener("input", event => {
+      state.searchKeyword = event.target.value.trim();
+      saveState();
+      renderRightContent();
+    });
+
+    $("#mainNav").addEventListener("click", event => {
+      const btn = event.target.closest("button[data-nav]");
+      if (!btn) return;
+      document.querySelectorAll("#mainNav button").forEach(item => item.classList.remove("active"));
+      btn.classList.add("active");
+      if (btn.dataset.nav === "profile") openProfile();
+      if (btn.dataset.nav === "knowledge") openKnowledge();
+      if (btn.dataset.nav === "calendar") showToast("当前页就是 30 天选题日历");
+      if (btn.dataset.nav === "review") {
+        state.activeTab = "week";
+        render();
+        showToast("已切到本周复盘");
+      }
+    });
+
+    document.querySelector(".tree").addEventListener("click", event => {
+      const root = event.target.closest("[data-open-knowledge]");
+      if (root) {
+        openKnowledge();
+        return;
+      }
+      const btn = event.target.closest("[data-type]");
+      if (!btn) return;
+      openKnowledge(btn.dataset.type);
+    });
+
+    grid.addEventListener("click", event => {
+      const btn = event.target.closest("[data-day]");
+      if (!btn) return;
+      state.selectedDay = Number(btn.dataset.day);
+      state.activeTaskId = currentDay().tasks[0].id;
+      saveState();
+      render();
+      showToast(`已切换到 ${currentDay().dateLabel}`);
+    });
+
+    taskList.addEventListener("click", async event => {
+      const taskBox = event.target.closest("[data-task]");
+      if (taskBox) state.activeTaskId = taskBox.dataset.task;
+      const openSource = event.target.closest("[data-open-source]");
+      if (openSource) {
+        state.activeTaskId = openSource.dataset.openSource;
+        renderSources();
+        showModal(sourceModal);
+        saveState();
+        return;
+      }
+      const generate = event.target.closest("[data-generate]");
+      if (generate) {
+        await generateDraft(generate.dataset.generate);
+        return;
+      }
+      const polish = event.target.closest("[data-polish]");
+      if (polish) {
+        await generateDraft(polish.dataset.polish, true);
+        return;
+      }
+      const publish = event.target.closest("[data-publish]");
+      if (publish) {
+        await publishTask(publish.dataset.publish);
+        return;
+      }
+      const feedback = event.target.closest("[data-task-feedback]");
+      if (feedback) {
+        const task = currentDay().tasks.find(item => item.id === feedback.dataset.taskFeedback);
+        const output = state.outputs.find(item => item.day === currentDay().day && item.type === task?.type);
+        openRecordModal(output?.id || "");
+        return;
+      }
+      const copy = event.target.closest("[data-copy]");
+      if (copy) {
+        const task = currentDay().tasks.find(item => item.id === copy.dataset.copy);
+        copyText(task.draft || task.prompt, "已复制当前内容");
+        saveState();
+        return;
+      }
+      saveState();
+    });
+
+    rightContent.addEventListener("click", event => {
+      const copy = event.target.closest("[data-output-copy]");
+      if (copy) {
+        const output = findOutput(copy.dataset.outputCopy);
+        if (output) copyText(output.content, "已复制这条朋友圈内容");
+      }
+      const favorite = event.target.closest("[data-output-favorite]");
+      if (favorite) toggleOutputFavorite(favorite.dataset.outputFavorite);
+      const publish = event.target.closest("[data-output-publish]");
+      if (publish) publishOutput(publish.dataset.outputPublish);
+      const effect = event.target.closest("[data-output-effect]");
+      if (effect) openRecordModal(effect.dataset.outputEffect);
+      if (event.target.closest("[data-open-record]")) openRecordModal();
+      if (event.target.closest("[data-open-knowledge-card]")) openKnowledge();
+      if (event.target.closest("[data-open-plan-card]")) showModal(planModal);
+    });
+
+    $("#sourceList").addEventListener("click", event => {
+      const btn = event.target.closest("[data-source]");
+      if (!btn) return;
+      const task = currentTask();
+      if (task.sourceIds.includes(btn.dataset.source)) {
+        task.sourceIds = task.sourceIds.filter(id => id !== btn.dataset.source);
+      } else {
+        task.sourceIds.push(btn.dataset.source);
+      }
+      renderSources();
+    });
+
+    $("#confirmSource").addEventListener("click", () => {
+      hideModals();
+      saveState();
+      render();
+      showToast(`已引用 ${currentTask().sourceIds.length} 条内容资产作为生成依据`);
+    });
+
+    $("#saveProfile").addEventListener("click", () => {
+      state.profile = {
+        name: $("#profileName").value.trim(),
+        audience: $("#profileAudience").value.trim(),
+        value: $("#profileValue").value.trim(),
+        goal: $("#profileGoal").value.trim(),
+        tone: $("#profileTone").value.trim()
+      };
+      hideModals();
+      saveState();
+      render();
+      showToast("账号定位已保存");
+    });
+
+    $("#addMaterial").addEventListener("click", addMaterial);
+    $("#knowledgeList").addEventListener("click", event => {
+      const btn = event.target.closest("[data-delete-material]");
+      if (!btn) return;
+      state.materials = state.materials.filter(item => item.id !== btn.dataset.deleteMaterial);
+      saveState();
+      render();
+      showToast("内容资产已删除");
+    });
+
+    $("#openPlan").addEventListener("click", () => showModal(planModal));
+    $("#confirmPlan").addEventListener("click", () => {
+      state.profile.goal = $("#planModal textarea").value.split("\n\n")[0].replace("目标：", "").trim() || state.profile.goal;
+      state.plan = buildPlan();
+      state.selectedDay = 1;
+      state.activeTaskId = state.plan[0].tasks[0].id;
+      hideModals();
+      saveState();
+      render();
+      showToast("30 天内容规划已更新");
+    });
+    $("#generateAll").addEventListener("click", generateWeek);
+
+    $("#tabs").addEventListener("click", event => {
+      const btn = event.target.closest("button[data-tab]");
+      if (!btn) return;
+      state.activeTab = btn.dataset.tab;
+      document.querySelectorAll("#tabs button").forEach(item => item.classList.toggle("active", item === btn));
+      renderRightContent();
+    });
+
+    $("#filters").addEventListener("click", event => {
+      const btn = event.target.closest("button");
+      if (!btn) return;
+      state.activeFilter = btn.textContent.trim();
+      document.querySelectorAll("#filters button").forEach(item => item.classList.toggle("active", item === btn));
+      renderRightContent();
+    });
+
+    $("#sourceSearch").addEventListener("input", renderSources);
+    $("#sourceFilter").addEventListener("change", renderSources);
+
+    document.querySelectorAll("[data-close], .modal-mask").forEach(el => {
+      el.addEventListener("click", event => {
+        if (event.target === el || event.target.hasAttribute("data-close")) hideModals();
+      });
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") hideModals();
+    });
+
+    render();
+  </script>
+</body>
+</html>

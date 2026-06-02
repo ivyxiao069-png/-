@@ -1,0 +1,1101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>朋友圈 AI 助理｜复刻原型</title>
+  <style>
+    :root {
+      --bg: #f7f6f3;
+      --panel: #ffffff;
+      --panel-soft: #fbfaf7;
+      --ink: #202124;
+      --muted: #767a82;
+      --line: #e7e3dc;
+      --line-strong: #d8d2c8;
+      --brand: #7b61ff;
+      --brand-dark: #5a43e8;
+      --green: #27b36a;
+      --yellow: #e4b21b;
+      --red: #ec5b59;
+      --blue: #5d8cff;
+      --shadow: 0 18px 45px rgba(48, 41, 31, .10);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(123, 97, 255, .08), transparent 220px),
+        var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 248px minmax(560px, 1fr) 322px;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--line);
+      background: rgba(255, 255, 255, .78);
+      backdrop-filter: blur(18px);
+      padding: 18px 14px;
+      overflow: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 6px 18px;
+    }
+
+    .logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--brand), #d865ff);
+      box-shadow: 0 9px 24px rgba(123, 97, 255, .28);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 4px;
+      margin-bottom: 18px;
+    }
+
+    .nav button,
+    .folder {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 34px;
+      width: 100%;
+      padding: 0 9px;
+      border-radius: 7px;
+      color: #40434a;
+      background: transparent;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .nav button.active,
+    .folder.active {
+      color: #171719;
+      background: #f0edff;
+      font-weight: 650;
+    }
+
+    .count {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .side-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .side-card h2 {
+      margin: 0 0 8px;
+      font-size: 12px;
+    }
+
+    .side-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.55;
+    }
+
+    .model-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    select,
+    input,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+
+    select,
+    input {
+      height: 34px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+      padding: 11px;
+      line-height: 1.62;
+      font-size: 13px;
+    }
+
+    .add-btn {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 7px;
+      background: #111;
+      color: #fff;
+      font-size: 12px;
+    }
+
+    .tree {
+      display: grid;
+      gap: 3px;
+    }
+
+    .folder span:first-child::before {
+      content: "▸";
+      display: inline-block;
+      margin-right: 6px;
+      color: #a2a0a5;
+    }
+
+    .folder.open span:first-child::before {
+      content: "▾";
+    }
+
+    .child {
+      padding-left: 24px;
+      color: #6d7178;
+    }
+
+    .main {
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      min-width: 0;
+      padding: 0 18px 24px;
+      overflow: auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 64px;
+      padding: 12px 0;
+      background: linear-gradient(180deg, rgba(247, 246, 243, .96), rgba(247, 246, 243, .86));
+      backdrop-filter: blur(16px);
+    }
+
+    .crumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .crumb b {
+      color: var(--ink);
+      font-size: 17px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ghost,
+    .primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 0 13px;
+      border-radius: 7px;
+      font-size: 13px;
+    }
+
+    .ghost {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #444850;
+    }
+
+    .primary {
+      background: #111;
+      color: #fff;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, .12);
+    }
+
+    .calendar-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .calendar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .calendar-head h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .calendar-head p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+      padding: 16px 18px 18px;
+    }
+
+    .day {
+      min-height: 74px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-soft);
+      padding: 8px;
+      transition: .18s ease;
+    }
+
+    .day:hover,
+    .day.active {
+      border-color: rgba(123, 97, 255, .5);
+      background: #f4f1ff;
+      transform: translateY(-1px);
+    }
+
+    .day strong {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--yellow);
+    }
+
+    .dot.green { background: var(--green); }
+    .dot.blue { background: var(--blue); }
+    .dot.red { background: var(--red); }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 0 18px 16px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 4px 0 10px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .section-title small {
+      color: var(--muted);
+    }
+
+    .task-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .task {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      overflow: hidden;
+    }
+
+    .task-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .task-type {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .type-mark {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #eff8f2;
+      color: var(--green);
+    }
+
+    .time-pill {
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 4px 9px;
+      color: var(--muted);
+      background: #fff;
+      font-size: 11px;
+    }
+
+    .task-body {
+      padding: 13px 14px 14px;
+    }
+
+    .prompt-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .mic {
+      width: 42px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--muted);
+    }
+
+    .task-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .mini-select {
+      width: auto;
+      min-width: 94px;
+      height: 30px;
+      font-size: 11px;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 7px;
+      margin-left: auto;
+    }
+
+    .small-btn {
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #4c5058;
+      font-size: 12px;
+    }
+
+    .small-btn.dark {
+      border-color: #111;
+      background: #111;
+      color: #fff;
+    }
+
+    .right {
+      border-left: 1px solid var(--line);
+      background: rgba(255, 255, 255, .82);
+      padding: 16px 14px 24px;
+      overflow: auto;
+    }
+
+    .right-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .right-head h2 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .tabs,
+    .filter-tabs {
+      display: flex;
+      gap: 5px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-soft);
+      padding: 3px;
+      margin-bottom: 10px;
+    }
+
+    .tabs button,
+    .filter-tabs button {
+      flex: 1;
+      min-height: 30px;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .tabs button.active,
+    .filter-tabs button.active {
+      color: #111;
+      background: #fff;
+      box-shadow: 0 3px 12px rgba(33, 29, 26, .08);
+    }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .result-card,
+    .score-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .result-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .result-card h3 {
+      margin: 0 0 7px;
+      font-size: 13px;
+    }
+
+    .result-card p {
+      margin: 0;
+      color: #3d4148;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .score {
+      display: grid;
+      grid-template-columns: 50px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .score-num {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: linear-gradient(135deg, var(--green), #8ddf9a);
+      font-weight: 800;
+    }
+
+    .score-card h3 {
+      margin: 0 0 4px;
+      font-size: 13px;
+    }
+
+    .score-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .source-list {
+      display: grid;
+      gap: 7px;
+    }
+
+    .source {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      padding: 8px;
+      font-size: 12px;
+    }
+
+    .check {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: var(--green);
+    }
+
+    .tag {
+      border-radius: 99px;
+      padding: 3px 7px;
+      background: #f0f2f5;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      place-items: center;
+      background: rgba(26, 24, 22, .28);
+      backdrop-filter: blur(4px);
+      padding: 20px;
+    }
+
+    .modal-mask.show { display: grid; }
+
+    .modal {
+      width: min(520px, 100%);
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, .22);
+      overflow: hidden;
+    }
+
+    .modal header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal h2 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .modal-body {
+      padding: 14px 16px 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--line);
+      background: var(--panel-soft);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 30;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      border-radius: 99px;
+      background: #111;
+      color: #fff;
+      padding: 11px 16px;
+      font-size: 13px;
+      transition: .22s ease;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 1180px) {
+      .app {
+        grid-template-columns: 220px minmax(0, 1fr);
+      }
+
+      .right {
+        grid-column: 1 / -1;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .right-head,
+      .tabs,
+      .filter-tabs,
+      .search-row {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        display: block;
+      }
+
+      .sidebar {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        max-height: none;
+      }
+
+      .main {
+        padding: 0 12px 18px;
+      }
+
+      .topbar,
+      .calendar-head,
+      .task-header,
+      .prompt-row,
+      .search-row {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .top-actions,
+      .task-actions {
+        margin-left: 0;
+      }
+
+      .calendar-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .right {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">P</div>
+        <div>
+          <h1>朋友圈 AI 助理</h1>
+          <p>每天一次分享，经营日常</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="active"><span>人设设置</span><span class="count">已完成</span></button>
+        <button><span>知识库</span><span class="count">134</span></button>
+        <button><span>内容日历</span><span class="count">30 天</span></button>
+        <button><span>输出复盘</span><span class="count">12 分</span></button>
+      </nav>
+
+      <div class="side-card">
+        <h2>AI 分析模型</h2>
+        <div class="model-row">
+          <select>
+            <option>DeepSeek</option>
+            <option>Claude</option>
+            <option>GPT</option>
+          </select>
+          <button class="add-btn">配置</button>
+        </div>
+        <p>生成前会结合人设、知识库、素材来源和近期复盘，自动优化内容策略。</p>
+      </div>
+
+      <div class="side-card">
+        <h2>人设与素材</h2>
+        <div class="tree">
+          <button class="folder open active"><span>个人知识库</span><span class="count">134</span></button>
+          <button class="folder child"><span>专业知识</span><span class="count">7</span></button>
+          <button class="folder child"><span>用户证言</span><span class="count">53</span></button>
+          <button class="folder child"><span>案例展示</span><span class="count">1</span></button>
+          <button class="folder child"><span>生活素材</span><span class="count">37</span></button>
+          <button class="folder child"><span>行业观察</span><span class="count">0</span></button>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <h2>今日目标</h2>
+        <p>让潜在客户感受到：我既有真实生活，也有可被验证的专业能力。</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb">
+          <span>内容日历</span>
+          <span>/</span>
+          <b>5月 · 30 天朋友圈规划</b>
+        </div>
+        <div class="top-actions">
+          <button class="ghost" id="openPlan">规划好内容</button>
+          <button class="primary" id="generateAll">生成本周</button>
+        </div>
+      </header>
+
+      <section class="calendar-card">
+        <div class="calendar-head">
+          <div>
+            <h2>5月23日 - 5月31日</h2>
+            <p>根据生活动态、成交铺垫、用户反馈和知识库素材自动排布。</p>
+          </div>
+          <select class="mini-select">
+            <option>Openrouter · claude-opus-4.5</option>
+            <option>DeepSeek Reasoner</option>
+          </select>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+        <div class="legend">
+          <span><i class="dot green"></i>已发布</span>
+          <span><i class="dot yellow"></i>已规划未发布</span>
+          <span><i class="dot blue"></i>复盘优化</span>
+          <span><i class="dot red"></i>需要补素材</span>
+        </div>
+      </section>
+
+      <div class="section-title">
+        <h2>5月28日（今天）</h2>
+        <small>共 6 条计划</small>
+      </div>
+
+      <section class="task-list">
+        <article class="task">
+          <div class="task-header">
+            <div class="task-type"><span class="type-mark">◎</span>价值输出 · 专业感</div>
+            <span class="time-pill">上午 9:00 - 10:00｜待创作</span>
+          </div>
+          <div class="task-body">
+            <div class="prompt-row">
+              <textarea id="promptOne" placeholder="输入你今天的观点或想法（可留空，AI 会自主创作）">我想聊聊：普通人做个人品牌时，最容易忽略的是“持续被看见”的节奏。</textarea>
+              <button class="mic" title="语音输入">🎙</button>
+            </div>
+            <div class="task-controls">
+              <select class="mini-select"><option>素材来源：自动匹配</option><option>从知识库选择</option></select>
+              <select class="mini-select"><option>人设：创作者</option><option>人设：顾问</option></select>
+              <button class="small-btn" id="openSource">从知识库</button>
+              <button class="small-btn">改写</button>
+              <button class="small-btn">复制</button>
+              <div class="task-actions">
+                <button class="small-btn dark" id="generateOne">生成内容</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="task">
+          <div class="task-header">
+            <div class="task-type"><span class="type-mark" style="background:#fff8e8;color:var(--yellow)">◇</span>生活动态 · 真实感</div>
+            <span class="time-pill">中午 12:00 - 13:00｜已生成</span>
+          </div>
+          <div class="task-body">
+            <div class="prompt-row">
+              <textarea placeholder="输入你今天的生活动态">今天整理了过去一周的学员反馈，发现很多进步都来自微小但稳定的表达练习。</textarea>
+              <button class="mic" title="语音输入">🎙</button>
+            </div>
+            <div class="task-controls">
+              <select class="mini-select"><option>素材来源：用户证言</option></select>
+              <select class="mini-select"><option>语气：轻松真诚</option></select>
+              <button class="small-btn">查看素材</button>
+              <button class="small-btn">改写</button>
+              <button class="small-btn">复制</button>
+              <div class="task-actions">
+                <button class="small-btn dark">重新生成</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="task">
+          <div class="task-header">
+            <div class="task-type"><span class="type-mark" style="background:#fff0f0;color:var(--red)">♡</span>成交铺垫 · 信任感</div>
+            <span class="time-pill">晚上 20:00 - 21:00｜缺素材</span>
+          </div>
+          <div class="task-body">
+            <div class="prompt-row">
+              <textarea placeholder="输入你今天想表达的成交铺垫">想引出下周的小课招募，但不要太硬广。</textarea>
+              <button class="mic" title="语音输入">🎙</button>
+            </div>
+            <div class="task-controls">
+              <select class="mini-select"><option>素材来源：案例展示</option></select>
+              <select class="mini-select"><option>目标：预约咨询</option></select>
+              <button class="small-btn">补充案例</button>
+              <button class="small-btn">生成提纲</button>
+              <div class="task-actions">
+                <button class="small-btn dark">生成内容</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <aside class="right">
+      <div class="right-head">
+        <h2>输出 & 总览</h2>
+        <button class="small-btn">导出</button>
+      </div>
+
+      <div class="tabs">
+        <button class="active">内容管理</button>
+        <button>每日动态</button>
+        <button>本周复盘</button>
+        <button>趋势洞察</button>
+      </div>
+
+      <div class="search-row">
+        <input placeholder="搜索历史记录中的关键词" />
+        <button class="small-btn">录入已发布内容</button>
+      </div>
+
+      <div class="filter-tabs">
+        <button class="active">全部</button>
+        <button>已收藏</button>
+        <button>已发布</button>
+        <button>待录入效果</button>
+      </div>
+
+      <div class="score-card">
+        <div class="score">
+          <div class="score-num">+12</div>
+          <div>
+            <h3>本周表达分提升</h3>
+            <p>专业内容比例提升，生活动态更自然，成交铺垫需要更多真实案例。</p>
+          </div>
+        </div>
+      </div>
+
+      <article class="result-card" id="resultCard">
+        <div class="result-meta"><span>5月28日 · 价值输出</span><span class="tag">已优化</span></div>
+        <h3>普通人做个人品牌，最先要稳定的不是爆款，而是节奏</h3>
+        <p>很多人一开始就想写出惊艳内容，结果三天后就停了。真正能带来信任的，是别人每隔几天都能看到你在思考、在行动、在持续解决同一类问题。</p>
+      </article>
+
+      <article class="result-card">
+        <div class="result-meta"><span>5月27日 · 生活动态</span><span class="tag">已发布</span></div>
+        <h3>今天最开心的一件事</h3>
+        <p>一个学员终于发出了自己的第一条招募朋友圈。她说不是不想卖，而是不知道怎么自然地说出自己的价值。</p>
+      </article>
+
+      <div class="result-card">
+        <div class="result-meta"><span>素材来源</span><span>已选 3 条</span></div>
+        <div class="source-list">
+          <div class="source"><span class="check"></span><span>How Elon Musk Spends His Time</span><span class="tag">文章</span></div>
+          <div class="source"><span class="check"></span><span>学员反馈：终于敢公开表达</span><span class="tag">证言</span></div>
+          <div class="source"><span class="check"></span><span>课程复盘：30 天表达练习</span><span class="tag">案例</span></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="modal-mask" id="sourceModal">
+    <div class="modal">
+      <header>
+        <h2>从知识库挑选素材</h2>
+        <button class="small-btn" data-close>关闭</button>
+      </header>
+      <div class="modal-body">
+        <div class="search-row">
+          <input placeholder="搜索标题或内容..." />
+          <select><option>全部分类</option><option>用户证言</option><option>专业知识</option></select>
+        </div>
+        <div class="source-list">
+          <div class="source"><span class="check"></span><span>我也曾犹豫要不要公开这套方法：用 AI 从 0 构建品牌视觉...</span><span class="tag">专业知识</span></div>
+          <div class="source"><span class="check"></span><span>好的，谢谢老师！昨天的课受益很多，我们有专业的...</span><span class="tag">用户证言</span></div>
+          <div class="source"><span class="check"></span><span>真的学到很多，超值！将老师真的总结得很好很贴心。</span><span class="tag">反馈</span></div>
+          <div class="source"><span class="check"></span><span>第一次发招募，我发现不是卖不出去，而是不知道如何自然表达。</span><span class="tag">案例</span></div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="ghost" data-close>取消</button>
+        <button class="primary" id="confirmSource">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="planModal">
+    <div class="modal">
+      <header>
+        <h2>规划 30 天朋友圈</h2>
+        <button class="small-btn" data-close>关闭</button>
+      </header>
+      <div class="modal-body">
+        <textarea>目标：让潜在客户理解我擅长帮助知识型个体建立稳定表达系统，并自然引出下周的小课招募。
+
+内容比例：
+- 40% 专业观点
+- 25% 真实生活
+- 20% 学员案例
+- 15% 成交铺垫</textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="ghost" data-close>取消</button>
+        <button class="primary" id="confirmPlan">开始规划</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已生成内容，并同步到右侧输出区</div>
+
+  <script>
+    const days = [
+      { n: 25, active: false, dots: ["green", "yellow"] },
+      { n: 26, active: false, dots: ["green", "yellow", "yellow"] },
+      { n: 27, active: false, dots: ["green", "blue", "yellow"] },
+      { n: 28, active: true, dots: ["green", "yellow", "yellow", "red", "blue"] },
+      { n: 29, active: false, dots: ["yellow", "yellow", "yellow"] },
+      { n: 30, active: false, dots: ["yellow", "yellow", "blue"] },
+      { n: 31, active: false, dots: ["yellow", "yellow", "yellow"] },
+    ];
+
+    const grid = document.querySelector("#calendarGrid");
+    const weekdays = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+
+    days.forEach((day, index) => {
+      const el = document.createElement("button");
+      el.className = `day${day.active ? " active" : ""}`;
+      el.innerHTML = `<strong>${weekdays[index]}<br>${day.n}</strong><div class="dots">${day.dots.map(color => `<i class="dot ${color}"></i>`).join("")}</div>`;
+      el.addEventListener("click", () => {
+        document.querySelectorAll(".day").forEach(item => item.classList.remove("active"));
+        el.classList.add("active");
+        showToast(`已切换到 5月${day.n}日`);
+      });
+      grid.appendChild(el);
+    });
+
+    const sourceModal = document.querySelector("#sourceModal");
+    const planModal = document.querySelector("#planModal");
+    const toast = document.querySelector("#toast");
+
+    function showModal(modal) {
+      modal.classList.add("show");
+    }
+
+    function hideModals() {
+      document.querySelectorAll(".modal-mask").forEach(modal => modal.classList.remove("show"));
+    }
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add("show");
+      window.setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    document.querySelector("#openSource").addEventListener("click", () => showModal(sourceModal));
+    document.querySelector("#openPlan").addEventListener("click", () => showModal(planModal));
+    document.querySelector("#confirmSource").addEventListener("click", () => {
+      hideModals();
+      showToast("已选择 3 条素材作为生成依据");
+    });
+    document.querySelector("#confirmPlan").addEventListener("click", () => {
+      hideModals();
+      showToast("30 天内容规划已更新");
+    });
+    document.querySelectorAll("[data-close], .modal-mask").forEach(el => {
+      el.addEventListener("click", event => {
+        if (event.target === el || event.target.hasAttribute("data-close")) hideModals();
+      });
+    });
+
+    document.querySelector("#generateOne").addEventListener("click", () => {
+      const value = document.querySelector("#promptOne").value.trim();
+      document.querySelector("#resultCard").innerHTML = `
+        <div class="result-meta"><span>刚刚生成 · 价值输出</span><span class="tag">草稿</span></div>
+        <h3>个人品牌最重要的不是每天都精彩，而是持续出现</h3>
+        <p>${value || "很多人以为做个人品牌就是写爆款，但真正积累信任的，是你持续围绕同一个问题表达、复盘和给出答案。"} 你不需要每一天都惊艳别人，但要让别人逐渐知道：你长期在解决什么问题，为什么值得被信任。</p>
+      `;
+      showToast("已生成内容，并同步到右侧输出区");
+    });
+
+    document.querySelector("#generateAll").addEventListener("click", () => {
+      showToast("本周 21 条朋友圈草稿已生成");
+    });
+  </script>
+</body>
+</html>
