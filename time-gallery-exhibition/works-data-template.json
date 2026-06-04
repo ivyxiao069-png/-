@@ -1,0 +1,24 @@
+[
+  {
+    "id": "work-001",
+    "status": "approved",
+    "title": "作品标题",
+    "author": "作者昵称",
+    "zone": "growth",
+    "zoneName": "成长展区",
+    "desc": "一句话策展语，说明这件作品为什么值得被看见。",
+    "keywords": ["上半年关键词"],
+    "docUrl": "https://your-team.feishu.cn/docx/xxxx",
+    "coverUrl": "covers/work-001.jpg",
+    "coverAltUrls": [
+      "covers/work-001-a.jpg",
+      "covers/work-001-b.jpg"
+    ],
+    "logoTone": "red",
+    "wechatQrUrl": "qr/work-001-wechat.jpg",
+    "contactNote": "扫码连接作者，交流作品、合作或同行经验。",
+    "badges": ["时间收藏家"],
+    "likes": 0,
+    "featured": false
+  }
+]

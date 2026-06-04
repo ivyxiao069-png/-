@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #2f342e;
+  background: #f8f4ed;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 1120px;
+  background: #f8f4ed;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at 12% 9%, rgba(255, 255, 255, 0.86), transparent 30%),
+    radial-gradient(circle at 86% 14%, rgba(224, 216, 202, 0.35), transparent 32%),
+    linear-gradient(90deg, rgba(255, 253, 248, 0.54) 0 1px, transparent 1px),
+    linear-gradient(180deg, rgba(255, 253, 248, 0.5) 0 1px, transparent 1px),
+    #f8f4ed;
+  background-size: auto, auto, 48px 48px, 48px 48px, auto;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button {
+  font: inherit;
+}
+
+button:focus-visible {
+  outline: 3px solid rgba(111, 138, 106, 0.28);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: #2f342e;
+  background: rgba(221, 232, 217, 0.9);
+}
+
+.archive-paper-texture {
+  opacity: 0.72;
+  background:
+    radial-gradient(circle at 22% 18%, rgba(145, 119, 82, 0.055) 0 1px, transparent 1.4px),
+    radial-gradient(circle at 72% 64%, rgba(79, 111, 84, 0.045) 0 1px, transparent 1.35px),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0) 42%);
+  background-size: 18px 18px, 23px 23px, auto;
+}
+
+.botanical-sprig {
+  position: absolute;
+  height: 132px;
+  width: 64px;
+}
+
+.botanical-sprig::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 28px;
+  height: 126px;
+  width: 1px;
+  transform: rotate(13deg);
+  transform-origin: bottom;
+  background: linear-gradient(to top, rgba(167, 130, 78, 0.18), rgba(167, 130, 78, 0.72), rgba(167, 130, 78, 0.28));
+}
+
+.botanical-sprig span {
+  position: absolute;
+  height: 26px;
+  width: 13px;
+  border: 1px solid rgba(167, 130, 78, 0.58);
+  border-left: 0;
+  border-bottom: 0;
+  border-radius: 100% 0 100% 0;
+}
+
+.botanical-sprig span:nth-child(1) {
+  left: 32px;
+  top: 24px;
+  transform: rotate(28deg);
+}
+
+.botanical-sprig span:nth-child(2) {
+  left: 14px;
+  top: 48px;
+  transform: scaleX(-1) rotate(26deg);
+}
+
+.botanical-sprig span:nth-child(3) {
+  left: 38px;
+  top: 72px;
+  transform: rotate(35deg);
+}
+
+.botanical-sprig span:nth-child(4) {
+  left: 18px;
+  top: 94px;
+  transform: scaleX(-1) rotate(30deg);
+}
